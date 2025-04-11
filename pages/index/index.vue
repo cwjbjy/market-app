@@ -1,20 +1,51 @@
 <template>
-	<view class="container">
-		
-		<view class="intro">本项目已包含uni ui组件，无需import和注册，可直接使用。在代码区键入字母u，即可通过代码助手列出所有可用组件。光标置于组件名称处按F1，即可查看组件文档。</view>
-		<text class="intro">详见：</text>
-		<HelloWorld />
+	<view>
+		<image style="height: 400rpx; width: 100%;flex-shrink: 0;" mode="aspectFill" src="/static/index/banner.png"></image>
+		<!-- 头部 -->
+		<view class="header">
+			<view class="left">
+				<uni-segmented-control :current="current" :values="items" style-type="text" active-color="#007aff" @clickItem="onClickItem" />
+			</view>
+			<view class="right">
+				<button type="primary" plain="true" size="mini" style="font-size: 12px; line-height: 1.6" @click="onClickCreate">添加菜谱</button>
+			</view>
+		</view>
+		<verticalTabs />
 	</view>
 </template>
 
 <script setup>
-	// import {HelloWorld} from '../../components/HelloWorld/HelloWorld.vue'
+import { ref } from 'vue';
+const items = ['点单', '编辑'];
+const current = ref(0);
+
+const onClickItem = (e) => {
+	if (current.value !== e.currentIndex) {
+		current.value = e.currentIndex;
+	}
+};
+const onClickCreate = () => {
+	uni.navigateTo({
+		url: '/vegetable/index/create'
+	});
+};
 </script>
 
-<style lang="scss">
-	.container {
-		padding: 20rpx;
-		font-size: 20px;
-		line-height: 24px;
+<style lang="scss" scoped>
+.header {
+	display: flex;
+	flex-direction:row;
+	justify-content: space-between;
+	align-items: center;
+	border-bottom: 2rpx solid #ccc;
+	margin-bottom: 4rpx;
+	.left {
+		padding: 0 30rpx;
+		width: 180rpx;
 	}
+	.right {
+		display: flex;
+		padding-right: 32rpx;
+	}
+}
 </style>
