@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<image style="height: 400rpx; width: 100%;flex-shrink: 0;" mode="aspectFill" src="/static/index/banner.png"></image>
+		<image style="height: 300rpx; width: 100%;flex-shrink: 0;" mode="aspectFill" src="/static/index/banner.png"></image>
 		<!-- 头部 -->
 		<view class="header">
 			<view class="left">
@@ -10,7 +10,7 @@
 				<button type="primary" plain="true" size="mini" style="font-size: 12px; line-height: 1.6" @click="onClickCreate">添加菜谱</button>
 			</view>
 		</view>
-		<verticalTabs />
+		<verticalTabs :current="current"/>
 	</view>
 </template>
 

@@ -1,6 +1,5 @@
 const navigateToInterceptor = {
   invoke({ url }: { url: string }) {
-    console.log('url',url)
     return true
   },
 }

@@ -1,9 +1,259 @@
 <template>
-	<text>增加菜单</text>
+  <view class="container">
+    <view v-if="imageUrl" style="position: relative">
+      <image class="image" :src="imageUrl" mode="aspectFill"></image>
+      <view class="clear" @click="clear">
+        <uni-icons type="clear" size="12"></uni-icons>
+      </view>
+    </view>
+    <uni-file-picker fileMediatype="image" limit="1" :auto-upload="false" @select="select" v-else />
+    <uni-forms :modelValue="formData" class="formContainer">
+      <uni-forms-item name="name">
+        <input type="text" v-model="formData.name" placeholder="请设置菜谱名称" />
+      </uni-forms-item>
+      <uni-forms-item name="burden">
+        <input type="text" v-model="formData.burden" placeholder="请输入配料表" />
+      </uni-forms-item>
+      <uni-forms-item name="describe" class="textarea">
+        <textarea v-model="formData.describe" auto-height placeholder="请输入步骤"></textarea>
+      </uni-forms-item>
+    </uni-forms>
+    <uni-data-select
+      v-model="formData.category"
+      :localdata="range"
+      @change="change"
+      placeholder="请选择分类"
+      v-if="!currentID"
+    ></uni-data-select>
+    <button @click="submitForm" type="primary">提交</button>
+  </view>
 </template>
 
-<script>
+<script setup>
+import { ref, reactive, markRaw } from "vue";
+import { REFRESHDATA } from "@/common/bus";
+import { onLoad } from "@dcloudio/uni-app";
+import { transformUrl } from "@/utils/url";
+import { storeToRefs } from "pinia";
+import { useMarketStore } from "@/store/market";
+
+const marketStore = useMarketStore();
+const { foods } = storeToRefs(marketStore);
+
+let file = markRaw();
+
+const formData = reactive({ name: "", burden: "", describe: "", category: "" });
+const imageUrl = ref("");
+const oldImageUrl = ref("");
+const currentID = ref("");
+
+const range = ref([
+  { value: "川味麻辣风", text: "川味麻辣风" },
+  { value: "时蔬素菜", text: "时蔬素菜" },
+  { value: "家常小炒", text: "家常小炒" },
+  { value: "汤品 主食", text: "汤品 主食" },
+]);
+
+const select = (e) => {
+  file = e.tempFiles[0];
+};
+
+const change = (e) => {
+  formData.category = e;
+};
+
+const addFood = (image) => {
+  uni.request({
+    url: "/addFood",
+    method: "PUT",
+    data: {
+      name: formData.category,
+      foods: [
+        {
+          name: formData.name,
+          describe: formData.describe,
+          burden: formData.burden,
+          image,
+        },
+      ],
+    },
+    success: (res) => {
+      uni.$emit(REFRESHDATA);
+      uni.switchTab({
+        url: "/pages/index/index",
+      });
+    },
+  });
+};
+
+const updateFood = (image) => {
+  uni.request({
+    url: "/updateFood",
+    method: "PATCH",
+    data: {
+      category: formData.category,
+      id: currentID.value,
+      name: formData.name,
+      describe: formData.describe,
+      burden: formData.burden,
+      image: image,
+      oldImage: oldImageUrl.value,
+    },
+    success: (res) => {
+      uni.$emit(REFRESHDATA);
+      uni.switchTab({
+        url: "/pages/index/index",
+      });
+    },
+  });
+};
+
+const uploadImage = (file) => {
+  uni.uploadFile({
+    url: "/uploadImage", // 替换为你的 Nest.js 上传接口地址
+    filePath: file.path, // 文件路径
+    name: "file", // 后端接收文件的字段名
+    dataType: "json",
+    success(res) {
+      const data = JSON.parse(res.data);
+      if (!currentID.value) {
+        addFood(data.data);
+      } else {
+        updateFood(data.data);
+      }
+    },
+    fail(err) {
+      console.error("上传失败:", err);
+    },
+  });
+};
+
+const updateFoodWithoutImage = () => {
+  uni.request({
+    url: "/updateFoodWithoutImage",
+    method: "PATCH",
+    data: {
+      category: formData.category,
+      id: currentID.value,
+      name: formData.name,
+      describe: formData.describe,
+      burden: formData.burden,
+    },
+    success: (res) => {
+      uni.$emit(REFRESHDATA);
+      uni.switchTab({
+        url: "/pages/index/index",
+      });
+    },
+  });
+};
+
+const submitForm = () => {
+  if (!file && !imageUrl.value) {
+    uni.showToast({
+      title: "请上传图片",
+      icon: "none",
+    });
+    return;
+  }
+
+  if (!formData.name) {
+    uni.showToast({
+      title: "请输入菜谱名称",
+      icon: "none",
+    });
+    return;
+  }
+
+  if (!formData.describe) {
+    uni.showToast({
+      title: "请输入操作步骤",
+      icon: "none",
+    });
+    return;
+  }
+
+  if (!formData.burden) {
+    uni.showToast({
+      title: "请输入配料",
+      icon: "none",
+    });
+    return;
+  }
+
+  if (!formData.category && !currentID) {
+    uni.showToast({
+      title: "请选择菜谱分类",
+      icon: "none",
+    });
+    return;
+  }
+
+  // 校验文件大小（限制为小于 5MB）
+  const maxSize = 5 * 1024 * 1024; // 5MB
+  if (file && file.size > maxSize) {
+    uni.showToast({
+      title: "图片大小不能超过 5MB",
+      icon: "none",
+    });
+    return;
+  }
+
+  if (imageUrl.value) {
+    //未新上传图片
+    updateFoodWithoutImage();
+  } else {
+    uploadImage(file);
+  }
+};
+
+const clear = () => {
+  imageUrl.value = "";
+};
+
+onLoad((options) => {
+  if (options.id) {
+    currentID.value = options.id;
+    const food = foods.value.find((o) => o._id === options.id);
+    formData.name = food.name;
+    formData.burden = food.burden;
+    formData.describe = food.describe;
+    formData.category = options.category;
+    imageUrl.value = transformUrl(food.image);
+    oldImageUrl.value = food.image;
+  }
+});
 </script>
 
-<style>
+<style lang="scss" scoped>
+.container {
+  padding: 32rpx;
+}
+.formContainer {
+  margin: 32rpx 0;
+  .uni-forms-item {
+    margin-bottom: 32rpx;
+    border-bottom: 2rpx solid #ccc;
+  }
+  .textarea {
+    border-bottom: none;
+  }
+}
+.uni-stat__select {
+  margin-bottom: 32rpx;
+}
+.image {
+  width: 216rpx;
+  height: 216rpx;
+}
+.clear {
+  position: absolute;
+  left: 176rpx;
+  width: 40rpx;
+  height: 40rpx;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 </style>

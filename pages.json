@@ -16,6 +16,12 @@
 				"style": {
 					"navigationBarTitleText": "编辑菜谱"
 				}
+			},
+			{
+				"path": "index/detail",
+				"style": {
+					"navigationBarTitleText": "菜谱"
+				}
 			}
 		]
 	}],

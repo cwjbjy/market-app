@@ -1,7 +1,7 @@
 <template>
   <view class="container">
     <!-- 左侧菜单 -->
-    <scroll-view class="u-tab-view" scroll-y>
+    <scroll-view class="u-tab-view" scroll-y :show-scrollbar="false">
       <view
         v-for="(item, index) in tabbar"
         :key="index"
@@ -21,7 +21,6 @@
       :show-scrollbar="false"
       :scroll-with-animation="true"
       :scroll-into-view="`content-${current}`"
-      @scroll="handleScroll"
     >
       <view class="page-view" v-for="(item, index) in tabbar" :key="index">
         <view class="item-title" :id="`content-${index}`">
@@ -29,12 +28,21 @@
         </view>
         <view class="class-item">
           <view class="class-item-box" v-for="(item1, index1) in item.foods" :key="index1">
-            <image class="item-menu-image" :src="item1.icon" mode="aspectFill"></image>
-            <view class="item-menu-name">
-              <text class="item-menu-name__name">{{ item1.name }}</text>
-              <view class="item-menu-name__desc u-line-2">
-                {{ item1.desc }}
+            <view class="class-item-content" @click="onDetail(item1._id)">
+              <image
+                class="item-menu-image"
+                :src="transformUrl(item1.image)"
+                mode="aspectFill"
+                :lazy-load="true"
+              ></image>
+              <view class="item-menu-name">
+                <text class="item-menu-name__name">{{ item1.name }}</text>
+                <view class="item-menu-name__desc u-line-2">配料：{{ item1.burden }}</view>
               </view>
+            </view>
+            <view class="class-item-operation" v-if="props.current === 1">
+              <view class="btn" @click="onAmend(item.name,item1._id)">修改</view>
+              <view class="btn" @click="onDelete(item.name, item1)">删除</view>
             </view>
           </view>
         </view>
@@ -47,11 +55,19 @@
 </template>
 
 <script setup>
-import { ref, onMounted, getCurrentInstance } from "vue";
-import menuList from "@/common/menu.js";
-const instance = getCurrentInstance();
+import { ref } from "vue";
+import { onLoad, onUnload } from "@dcloudio/uni-app";
+import { REFRESHDATA } from "@/common/bus";
+import { transformUrl } from "@/utils/url";
+import { useMarketStore } from "@/store/market";
+
+const props = defineProps(["current"]);
+
+const marketStore = useMarketStore();
+const { updateFoods } = marketStore;
+
 // 响应式状态
-const tabbar = ref(menuList);
+const tabbar = ref();
 const current = ref(0);
 
 // 处理菜单点击
@@ -60,29 +76,57 @@ const swichMenu = (index) => {
   current.value = index;
 };
 
-const handleScroll = (event) => {
-  const scrollTop = event.detail.scrollTop;
+//查看菜单详情
+const onDetail = (id) => {
+  uni.navigateTo({
+    url: `/vegetable/index/detail?id=${id}`,
+  });
 };
 
-onMounted(() => {
-  console.log("挂载");
-  // const query = uni.createSelectorQuery().in(instance.proxy);
-  // query
-  //   .select(".container")
-  //   .boundingClientRect((data) => {
-	// 	console.log('data',data)
-  //   //   console.log("得到布局位置信息" + JSON.stringify(data));
-  //   //   console.log("节点离页面顶部的距离为" + data.top);
-  //   })
-  //   .exec();
-  // query
-  //   .selectAll(".item-title")
-  //   .boundingClientRect((data) => {
-	// 	console.log('data',data)
-  //   //   console.log("得到布局位置信息" + JSON.stringify(data));
-  //   //   console.log("节点离页面顶部的距离为" + data.top);
-  //   })
-  //   .exec();
+//删除
+const onDelete = (category, food) => {
+  uni.request({
+    url: "/deleteFood",
+    method: "DELETE",
+    data: {
+      category,
+      id: food._id,
+      image: food.image,
+    },
+    success: (res) => {
+      fetchData();
+    },
+  });
+};
+
+//修改
+const onAmend = (category,id) => {
+  uni.navigateTo({
+    url: `/vegetable/index/create?category=${category}&id=${id}`,
+  });
+};
+
+const fetchData = () => {
+  uni.request({
+    url: "/getAll",
+    method: "GET",
+    success: (res) => {
+      const data = res.data?.data;
+      tabbar.value = data;
+      updateFoods(data);
+    },
+  });
+};
+
+onLoad(() => {
+  fetchData();
+  uni.$on(REFRESHDATA, () => {
+    fetchData();
+  });
+});
+
+onUnload(() => {
+  uni.$off(REFRESHDATA);
 });
 </script>
 
@@ -91,11 +135,11 @@ onMounted(() => {
   display: flex;
   overflow: hidden;
   /* #ifdef H5 */
-  height: calc(100vh - 480rpx - var(--tab-bar-height));
+  height: calc(100vh - 288rpx - var(--tab-bar-height));
   /* #endif */
 
   /* #ifdef MP-WEIXIN */
-  height: calc(100vh - 472rpx);
+  height: calc(100vh - 372rpx);
   /* #endif */
 }
 
@@ -174,13 +218,15 @@ onMounted(() => {
 }
 
 .class-item-box {
-  display: flex;
-  flex-direction: row;
   background-color: white;
   padding: 20rpx;
   margin-bottom: 20rpx;
   box-shadow: 2px 0px 8px 0px rgba(244, 244, 245, 0.75);
   border-radius: 14rpx;
+}
+
+.class-item-content {
+  display: flex;
 }
 
 .class-item-box:last-of-type {
@@ -216,11 +262,28 @@ onMounted(() => {
   height: 130rpx;
   border-radius: 20rpx;
 }
+
+.class-item-operation {
+  display: flex;
+  margin-top: 12px;
+  justify-content: flex-end;
+}
 .bottom {
   text-align: center;
   font-size: 20rpx;
   color: rgb(89, 89, 89);
   height: 40rpx;
   line-height: 40rpx;
+}
+
+.btn {
+  width: 60rpx;
+  font-size: 24rpx;
+  border: 2rpx solid #5c5c5c;
+  color: #141414;
+  text-align: center;
+  height: 40rpx;
+  line-height: 40rpx;
+  margin-left: 32rpx;
 }
 </style>
