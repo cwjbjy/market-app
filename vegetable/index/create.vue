@@ -1,5 +1,6 @@
 <template>
   <view class="container">
+    <uni-section titleFontSize="16px" title="样品" type="line"></uni-section>
     <view v-if="imageUrl" style="position: relative">
       <image class="image" :src="imageUrl" mode="aspectFill"></image>
       <view class="clear" @click="clear">
@@ -7,25 +8,26 @@
       </view>
     </view>
     <uni-file-picker fileMediatype="image" limit="1" :auto-upload="false" @select="select" v-else />
-    <uni-forms :modelValue="formData" class="formContainer">
-      <uni-forms-item name="name">
-        <input type="text" v-model="formData.name" placeholder="请设置菜谱名称" />
-      </uni-forms-item>
-      <uni-forms-item name="burden">
-        <input type="text" v-model="formData.burden" placeholder="请输入配料表" />
-      </uni-forms-item>
-      <uni-forms-item name="describe" class="textarea">
-        <textarea v-model="formData.describe" auto-height placeholder="请输入步骤"></textarea>
-      </uni-forms-item>
-    </uni-forms>
-    <uni-data-select
-      v-model="formData.category"
-      :localdata="range"
-      @change="change"
-      placeholder="请选择分类"
-      v-if="!currentID"
-    ></uni-data-select>
-    <button @click="submitForm" type="primary">提交</button>
+    <uni-section titleFontSize="16px" title="菜谱名称" type="line"></uni-section>
+    <view class="name"><input type="text" v-model="formData.name" placeholder="请设置菜谱名称" /></view>
+    <uni-section titleFontSize="16px" title="用料" type="line"></uni-section>
+    <textarea
+      class="textarea textarea_burden"
+      v-model="formData.burden"
+      placeholder="请输入用料,多个用料之间通过'+'分开"
+    ></textarea>
+    <uni-section titleFontSize="16px" title="制作过程" type="line"></uni-section>
+    <textarea class="textarea textarea_describe" v-model="formData.describe" placeholder="请输入制作过程"></textarea>
+    <view v-if="!currentID">
+      <uni-section titleFontSize="16px" title="选择分类" type="line"></uni-section>
+      <uni-data-select
+        v-model="formData.category"
+        :localdata="range"
+        @change="change"
+        placeholder="请选择分类"
+      ></uni-data-select>
+    </view>
+    <button @click="submitForm" type="primary" class="submit_btn">提交</button>
   </view>
 </template>
 
@@ -228,19 +230,7 @@ onLoad((options) => {
 <style lang="scss" scoped>
 .container {
   padding: 32rpx;
-}
-.formContainer {
-  margin: 32rpx 0;
-  .uni-forms-item {
-    margin-bottom: 32rpx;
-    border-bottom: 2rpx solid #ccc;
-  }
-  .textarea {
-    border-bottom: none;
-  }
-}
-.uni-stat__select {
-  margin-bottom: 32rpx;
+  padding-top: 0;
 }
 .image {
   width: 216rpx;
@@ -255,5 +245,35 @@ onLoad((options) => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+:deep(.uni-section-header__decoration) {
+  height: 32rpx !important;
+  position: relative;
+  top: 2rpx;
+}
+
+:deep(.uni-section-header) {
+  padding-left: 0 !important;
+}
+.name {
+  border: 2rpx solid #f0f0f0;
+  padding: 8rpx 24rpx;
+}
+.textarea {
+  border: 2rpx solid #f0f0f0;
+  width: auto;
+
+  padding: 24rpx;
+  height: auto;
+}
+.textarea_burden {
+  min-height: 96rpx;
+}
+.textarea_describe {
+  min-height: 192rpx;
+}
+.submit_btn {
+  margin-top: 32rpx;
 }
 </style>
