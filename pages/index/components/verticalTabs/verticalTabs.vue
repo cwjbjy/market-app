@@ -30,8 +30,8 @@
 							</view>
 						</view>
 						<view class="class-item-operation" v-if="props.current === 1">
-							<view class="btn" @click="onAmend(item.name, item1._id)">修改</view>
-							<view class="btn" @click="onDelete(item.name, item1)">删除</view>
+							<view class="btn" @click="onAmend(item._id, item1._id)">修改</view>
+							<view class="btn" @click="onDelete(item._id, item1)">删除</view>
 						</view>
 					</view>
 				</view>
@@ -73,13 +73,13 @@ const onDetail = (id) => {
 };
 
 //删除
-const onDelete = (category, food) => {
+const onDelete = (categoryId, food) => {
 	uni.request({
 		url: '/deleteFood',
 		method: 'DELETE',
 		data: {
-			category,
-			id: food._id,
+			categoryId,
+			foodId: food._id,
 			image: food.image
 		},
 		success: (res) => {
@@ -89,9 +89,9 @@ const onDelete = (category, food) => {
 };
 
 //修改
-const onAmend = (category, id) => {
+const onAmend = (categoryId, foodId) => {
 	uni.navigateTo({
-		url: `/vegetable/index/create?category=${category}&id=${id}`
+		url: `/vegetable/index/create?categoryId=${categoryId}&foodId=${foodId}`
 	});
 };
 
