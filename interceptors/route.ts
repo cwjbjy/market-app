@@ -1,14 +1,14 @@
 const navigateToInterceptor = {
   invoke({ url }: { url: string }) {
-    return true
+    return true;
   },
-}
+};
 
 export const routeInterceptor = {
   install() {
-    uni.addInterceptor('navigateTo', navigateToInterceptor)
-    uni.addInterceptor('reLaunch', navigateToInterceptor)
-    uni.addInterceptor('redirectTo', navigateToInterceptor)
-    uni.addInterceptor('switchTab', navigateToInterceptor)
+    uni.addInterceptor('navigateTo', navigateToInterceptor);
+    uni.addInterceptor('reLaunch', navigateToInterceptor);
+    uni.addInterceptor('redirectTo', navigateToInterceptor);
+    uni.addInterceptor('switchTab', navigateToInterceptor);
   },
-}
+};

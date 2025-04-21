@@ -1,13 +1,13 @@
 {
-  "hash": "1db16ecf",
-  "configHash": "507faf64",
-  "lockfileHash": "22ec4d0e",
-  "browserHash": "5cf337a2",
+  "hash": "16b2dc34",
+  "configHash": "c5d890f0",
+  "lockfileHash": "ce867984",
+  "browserHash": "d722c4a5",
   "optimized": {
     "pinia-plugin-persistedstate": {
       "src": "../../../../../node_modules/pinia-plugin-persistedstate/dist/index.js",
       "file": "pinia-plugin-persistedstate.js",
-      "fileHash": "c12b5341",
+      "fileHash": "9927a6d8",
       "needsInterop": false
     }
   },

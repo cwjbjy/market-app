@@ -1,13 +1,9 @@
 <template>
-	<view>
-		<text>等待开发</text>
-	</view>
+  <view>
+    <text>等待开发</text>
+  </view>
 </template>
 
-<script setup>
-	
-</script>
+<script setup></script>
 
-<style>
-	       
-</style>
+<style></style>
