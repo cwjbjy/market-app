@@ -19,7 +19,7 @@ module.exports = {
         },
     },
     ignorePatterns: ["dist", "node_modules", ".eslintrc.cjs", "commitlint.config.cjs"],
-    plugins: ["vue", "@typescript-eslint", "prettier","import"],
+    plugins: ["vue", "@typescript-eslint", "prettier"],
     rules: {
         "vue/multi-word-component-names": "off", // 禁用vue文件强制多个单词命名
         'vue/require-default-prop':"off", //允许props没有默认值
@@ -40,16 +40,5 @@ module.exports = {
             },
         ],
         "no-debugger": "warn", //提交时不允许有debugger
-        "import/order": [
-            "error",
-            {
-              "newlines-between": "always", //每个分组之间换行
-              //根据字母顺序对每个组内的顺序进行排序
-              "alphabetize": {
-                "order": "asc",
-                "caseInsensitive": true
-              }
-            }
-          ]
     },
 };
