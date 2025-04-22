@@ -18,14 +18,31 @@
         </button>
       </view>
     </view>
+    <!-- 头部 -->
     <verticalTabs :current-type="currentType" />
+    <!-- 底部-->
+    <view v-if="orderFoods && orderFoods.length !== 0" class="u-bottom">
+      <view class="u-bottom__wrap">
+        <view class="u-bottom__bags">
+          <uni-badge class="uni-badge-left-margin" :text="orderFoods?.length" />
+          <uni-icons type="cart" size="26" color="red"></uni-icons>
+        </view>
+        <view class="u-bottom__nums">共{{ orderFoods?.length }}件商品</view>
+      </view>
+      <view class="u-bottom__place"> 去点单 </view>
+    </view>
+    <!-- 底部 -->
   </view>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-
+import { useOrderStore } from '@/store/order';
 import verticalTabs from './components/verticalTabs/verticalTabs.vue';
+import { storeToRefs } from 'pinia';
+const orderStore = useOrderStore();
+const { orderFoods } = storeToRefs(orderStore);
+
 const items = ['点单', '编辑'];
 const currentType = ref(0);
 
@@ -57,6 +74,80 @@ const onCreate = () => {
   .right {
     display: flex;
     padding-right: 32rpx;
+  }
+}
+.u-bottom {
+  position: fixed;
+  z-index: 7777;
+  /* #ifdef MP-WEIXIN */
+  bottom: 30rpx;
+  /* #endif */
+  /* #ifdef H5 */
+  bottom: 130rpx;
+  /* #endif */
+  width: 92%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  display: flex;
+  box-shadow: 2px 0px 8px 0px rgba(200, 201, 204, 0.75);
+  border-radius: 14rpx;
+  background-color: white;
+
+  .uni-badge-left-margin {
+    transform: translate(72rpx, -20rpx);
+  }
+
+  &__bags {
+    position: relative;
+    padding-right: 24rpx;
+    // display: flex;
+    // flex-direction: column;
+    // justify-content: space-around;
+    // border: 1px solid #f00;
+  }
+
+  &__price {
+    font-weight: bold;
+    font-size: 40rpx;
+    margin-left: 20rpx;
+
+    text {
+      font-size: 24rpx;
+    }
+  }
+
+  &__nums {
+    border-left: 1px solid #303133;
+    font-size: 24rpx;
+    margin-left: 20rpx;
+    padding-left: 20rpx;
+    font-weight: bold;
+  }
+
+  &__wrap,
+  &__place {
+    display: flex;
+    color: #303133;
+  }
+
+  &__wrap {
+    width: 70%;
+    padding: 20rpx 0 20rpx 30rpx;
+    align-items: center;
+  }
+
+  &__place {
+    background-color: #ee2f37;
+    width: 30%;
+    text-align: center;
+    flex-direction: column;
+    justify-content: center;
+    font-size: 32rpx;
+    font-weight: bold;
+    color: white;
+    border-top-right-radius: 14rpx;
+    border-bottom-right-radius: 14rpx;
   }
 }
 </style>

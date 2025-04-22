@@ -28,7 +28,7 @@
         </view>
         <view class="class-item">
           <view v-for="(item1, index1) in item.foods" :key="index1" class="class-item-box">
-            <view class="class-item-content" @click="onDetail(item1._id)">
+            <view class="class-item-content" @click="onDetail(item._id, item1._id)">
               <image
                 class="item-menu-image"
                 :src="transformUrl(item1.image)"
@@ -38,10 +38,10 @@
               <view class="item-menu-name">
                 <text class="item-menu-name__name">{{ item1.name }}</text>
                 <view class="item-menu-name__desc u-line-2">配料：{{ item1.burden }}</view>
+                <number-pick :data="item1"></number-pick>
               </view>
             </view>
             <view v-if="currentType === 1" class="class-item-operation">
-              <view class="btn" @click="onAmend(item._id, item1._id)">修改</view>
               <view class="btn" @click="onDelete(item._id, item1)">删除</view>
             </view>
           </view>
@@ -81,9 +81,9 @@ const swichMenu = (index) => {
 };
 
 //查看菜单详情
-const onDetail = (id) => {
+const onDetail = (categoryId, foodId) => {
   uni.navigateTo({
-    url: `/vegetable/index/detail?id=${id}`,
+    url: `/vegetable/index/detail?categoryId=${categoryId}&foodId=${foodId}`,
   });
 };
 
@@ -91,13 +91,6 @@ const onDetail = (id) => {
 const onDelete = (categoryId, food) => {
   deleteFood({ categoryId, foodId: food._id, image: food.image }).then(() => {
     fetchData();
-  });
-};
-
-//修改
-const onAmend = (categoryId, foodId) => {
-  uni.navigateTo({
-    url: `/vegetable/index/create?categoryId=${categoryId}&foodId=${foodId}`,
   });
 };
 
@@ -229,6 +222,7 @@ onUnload(() => {
   flex-direction: column;
   margin-left: 20rpx;
   width: 100%;
+  height: 160rpx;
 
   .item-menu-name__name {
     font-weight: bold;
@@ -236,9 +230,10 @@ onUnload(() => {
   }
 
   .item-menu-name__desc {
-    margin: 20rpx 0;
+    margin-top: 12rpx;
     font-size: 20rpx;
     color: #909399;
+    flex: 1;
   }
 }
 

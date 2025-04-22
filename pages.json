@@ -6,7 +6,13 @@
 			}
 		},
 		{
-			"path" : "pages/user/user"
+			"path": "pages/user/user"
+		},
+		{
+			"path": "pages/order/order",
+			"style": {
+				"navigationBarTitleText": "订单"
+			}
 		}
 	],
 	"subPackages": [{
@@ -41,23 +47,28 @@
 		}
 	},
 	"tabBar": {
-	  "color": "#ccc",
-	  "selectedColor": "#f00",
-	  "backgroundColor": "#fff",
-	  "borderStyle": "black",
-	  "list": [
-	    {
-	      "text": "首页",
-	      "pagePath": "pages/index/index",
-	      "iconPath": "static/tab/home.png",
-	      "selectedIconPath": "static/tab/home-active.png"
-	    },
-	    {
-	      "text": "账号",
-	      "pagePath": "pages/user/user",
-	      "iconPath": "./static/tab/account.png",
-	      "selectedIconPath": "static/tab/account-active.png"
-	    }
-	  ]
+		"color": "#ccc",
+		"selectedColor": "#f00",
+		"backgroundColor": "#fff",
+		"borderStyle": "black",
+		"list": [{
+				"text": "首页",
+				"pagePath": "pages/index/index",
+				"iconPath": "static/tab/home.png",
+				"selectedIconPath": "static/tab/home-active.png"
+			},
+			{
+				"pagePath": "pages/order/order",
+				"text": "订单",
+				"iconPath": "static/tab/order.png",
+				"selectedIconPath": "static/tab/order-active.png"
+			},
+			{
+				"text": "账号",
+				"pagePath": "pages/user/user",
+				"iconPath": "./static/tab/account.png",
+				"selectedIconPath": "static/tab/account-active.png"
+			}
+		]
 	}
 }
