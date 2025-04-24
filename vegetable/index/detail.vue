@@ -45,7 +45,7 @@
 <script setup>
 import { onLoad } from '@dcloudio/uni-app';
 import { ref, reactive } from 'vue';
-import { useMarketFood } from '@/hooks/useMarketFood';
+import { useMarketFood } from './hooks/useMarketFood';
 import { transformUrl } from '@/utils/url';
 
 const { getFoodById } = useMarketFood();

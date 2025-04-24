@@ -36,7 +36,7 @@ import { ref, reactive, markRaw } from 'vue';
 import { INDEX_REFRESH_HDATA } from '@/common/bus';
 import { addFood, updateFood, updateFoodWithoutImage } from '@/service/market';
 import { transformUrl } from '@/utils/url';
-import { useMarketFood } from '@/hooks/useMarketFood';
+import { useMarketFood } from './hooks/useMarketFood';
 
 const { getFoodById, getMarket } = useMarketFood();
 
