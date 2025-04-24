@@ -40,7 +40,7 @@ import { useMarketStore } from '@/store/market';
 import { transformUrl } from '@/utils/url';
 
 const marketStore = useMarketStore();
-const { foods, categorys } = storeToRefs(marketStore);
+const { market } = storeToRefs(marketStore);
 
 let file = markRaw();
 
@@ -50,7 +50,11 @@ const oldImageUrl = ref('');
 const foodId = ref('');
 const categoryId = ref('');
 
-const range = ref(categorys.value);
+const range = ref([]);
+
+market.value.forEach((o) => {
+  range.value.push({ value: o._id, text: o.name });
+});
 
 const select = (e) => {
   file = e.tempFiles[0];
@@ -200,7 +204,13 @@ onLoad((options) => {
   if (options.foodId) {
     foodId.value = options.foodId;
     categoryId.value = options.categoryId;
-    const food = foods.value.find((o) => o._id === options.foodId);
+    let foods = [];
+    market.value.forEach((o) => {
+      if (o.foods) {
+        foods = foods.concat(o.foods);
+      }
+    });
+    const food = foods.find((o) => o._id === options.foodId);
     formData.name = food.name;
     formData.burden = food.burden;
     formData.describe = food.describe;

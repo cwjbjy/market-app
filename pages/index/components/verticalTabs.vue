@@ -3,7 +3,7 @@
     <!-- 左侧菜单 -->
     <scroll-view class="u-tab-view" scroll-y :show-scrollbar="false">
       <view
-        v-for="(item, index) in tabbar"
+        v-for="(item, index) in market"
         :key="index"
         class="u-tab-item"
         :class="[current == index ? 'u-tab-item-active' : '']"
@@ -22,7 +22,7 @@
       :scroll-with-animation="true"
       :scroll-into-view="`content-${current}`"
     >
-      <view v-for="(item, index) in tabbar" :key="index" class="page-view">
+      <view v-for="(item, index) in market" :key="index" class="page-view">
         <view :id="`content-${index}`" class="item-title">
           <text>{{ item.name }}</text>
         </view>
@@ -57,7 +57,7 @@
 <script setup>
 import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { ref } from 'vue';
-
+import { storeToRefs } from 'pinia';
 import { REFRESHDATA } from '@/common/bus';
 import { getFood, deleteFood } from '@/service/market';
 import { useMarketStore } from '@/store/market';
@@ -68,10 +68,12 @@ defineProps({
 });
 
 const marketStore = useMarketStore();
+
+const { market } = storeToRefs(marketStore);
+
 const { updateFoods } = marketStore;
 
 // 响应式状态
-const tabbar = ref();
 const current = ref(0);
 
 // 处理菜单点击
@@ -97,7 +99,6 @@ const onDelete = (categoryId, food) => {
 //获取数据
 const fetchData = () => {
   getFood('/getAll').then((res) => {
-    tabbar.value = res;
     updateFoods(res);
   });
 };

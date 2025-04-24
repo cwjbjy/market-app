@@ -1,24 +1,20 @@
 import { defineStore } from 'pinia';
 
-import type { MarketResponse, Food } from '@/service/market_type.ts';
+import type { MarketResponse } from '@/service/market_type.ts';
 
 export const useMarketStore = defineStore('market', {
-	state: () => {
-		return { foods: [], categorys: [] };
-	},
-	actions: {
-		updateFoods(market: MarketResponse[]) {
-			let list: ({ _id: string } & Food)[] = [];
-			const arr: { value: string; text: string }[] = [];
-			market.forEach((o) => {
-				arr.push({ value: o._id, text: o.name });
-				if (o.foods) {
-					list = list.concat(o.foods);
-				}
-			});
-			this.foods = list;
-			this.categorys = arr;
-		},
-	},
-	persist: true,
+  state: () => {
+    return { market: [] };
+  },
+  actions: {
+    updateFoods(market: MarketResponse[]) {
+      market.forEach((o) => {
+        o.foods.forEach((child) => {
+          child.value = 0;
+        });
+      });
+      this.market = market;
+    },
+  },
+  persist: true,
 });

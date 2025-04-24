@@ -36,5 +36,5 @@ export interface MarketResponse {
   _id: string;
   name: string;
   image: string;
-  foods: ({ _id: string } & Food)[];
+  foods: ({ _id: string; value: number } & Food)[];
 }

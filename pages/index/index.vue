@@ -19,12 +19,14 @@
       </view>
     </view>
     <!-- 头部 -->
+    <!-- 菜单 -->
     <verticalTabs :current-type="currentType" />
+    <!-- 菜单 -->
     <!-- 底部-->
-    <view v-if="orderFoods && orderFoods.length !== 0" class="u-bottom">
+    <view v-if="orderFoods.length !== 0" class="u-bottom" @click="menuPopup">
       <view class="u-bottom__wrap">
         <view class="u-bottom__bags">
-          <uni-badge class="uni-badge-left-margin" :text="orderFoods?.length" />
+          <uni-badge class="badge" :text="orderFoods?.length" />
           <uni-icons type="cart" size="26" color="red"></uni-icons>
         </view>
         <view class="u-bottom__nums">共{{ orderFoods?.length }}件商品</view>
@@ -32,19 +34,52 @@
       <view class="u-bottom__place"> 去点单 </view>
     </view>
     <!-- 底部 -->
+    <uni-popup ref="popup" background-color="#fff" :safe-area="true">
+      <view class="popup-wrap">
+        <!-- clearshoppingCar -->
+        <view class="emptyShop" @click="clickEmptyShop">
+          <uni-icons type="trash" size="16"></uni-icons>清空购物车
+        </view>
+        <!-- <u-gap height="80"></u-gap> -->
+        <!-- menulist -->
+        <view v-for="(item, index) in orderFoods" :key="index" class="class-item-box">
+          <image class="item-menu-images" :src="transformUrl(item.image)" mode="aspectFill"></image>
+          <view class="item-menu-name">
+            <text class="item-menu-name__name">{{ item.name }}</text>
+            <view class="item-menu-name__desc"> 配料：{{ item.burden }} </view>
+            <number-pick :data="item"></number-pick>
+          </view>
+        </view>
+      </view>
+    </uni-popup>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { useOrderStore } from '@/store/order';
-import verticalTabs from './components/verticalTabs/verticalTabs.vue';
+import { ref, computed } from 'vue';
+import { useMarketStore } from '@/store/market';
+import verticalTabs from './components/verticalTabs.vue';
 import { storeToRefs } from 'pinia';
-const orderStore = useOrderStore();
-const { orderFoods } = storeToRefs(orderStore);
+import { transformUrl } from '@/utils/url';
+
+const marketStore = useMarketStore();
+const { market } = storeToRefs(marketStore);
+
+const orderFoods = computed(() => {
+  const arr = [];
+  market.value.forEach((o) => {
+    o.foods.forEach((child) => {
+      if (child.value !== 0) {
+        arr.push(child);
+      }
+    });
+  });
+  return arr;
+});
 
 const items = ['点单', '编辑'];
 const currentType = ref(0);
+const popup = ref(null);
 
 const onClickItem = (e) => {
   if (currentType.value !== e.currentIndex) {
@@ -57,6 +92,14 @@ const onCreate = () => {
     url: '/vegetable/index/create',
   });
 };
+
+const menuPopup = () => {
+  if (orderFoods.value.length !== 0) {
+    popup.value.open('bottom');
+  }
+};
+
+const clickEmptyShop = () => {};
 </script>
 
 <style lang="scss" scoped>
@@ -78,7 +121,7 @@ const onCreate = () => {
 }
 .u-bottom {
   position: fixed;
-  z-index: 7777;
+  z-index: 2;
   /* #ifdef MP-WEIXIN */
   bottom: 30rpx;
   /* #endif */
@@ -94,17 +137,13 @@ const onCreate = () => {
   border-radius: 14rpx;
   background-color: white;
 
-  .uni-badge-left-margin {
-    transform: translate(72rpx, -20rpx);
-  }
-
   &__bags {
     position: relative;
-    padding-right: 24rpx;
-    // display: flex;
-    // flex-direction: column;
-    // justify-content: space-around;
-    // border: 1px solid #f00;
+    .badge {
+      position: absolute;
+      right: -20rpx;
+      top: -8rpx;
+    }
   }
 
   &__price {
@@ -149,5 +188,44 @@ const onCreate = () => {
     border-top-right-radius: 14rpx;
     border-bottom-right-radius: 14rpx;
   }
+}
+.popup-wrap {
+  margin: 20rpx 30rpx 0 30rpx;
+  padding-bottom: var(--tab-bar-height);
+}
+.class-item-box {
+  display: flex;
+  padding: 20rpx;
+}
+.item-menu-images {
+  width: 30%;
+  height: 130rpx;
+  border-radius: 20rpx;
+}
+.item-menu-name {
+  display: flex;
+  flex-direction: column;
+  margin-left: 20rpx;
+  width: 100%;
+  height: 160rpx;
+
+  .item-menu-name__name {
+    font-weight: bold;
+    font-size: 30rpx;
+  }
+
+  .item-menu-name__desc {
+    margin-top: 12rpx;
+    font-size: 20rpx;
+    color: #909399;
+    flex: 1;
+  }
+}
+
+.emptyShop {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  font-size: 24rpx;
 }
 </style>

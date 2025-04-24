@@ -24,7 +24,7 @@ import { ref, reactive } from 'vue';
 import { useMarketStore } from '@/store/market';
 const marketStore = useMarketStore();
 
-const { foods } = storeToRefs(marketStore);
+const { market } = storeToRefs(marketStore);
 
 const food = ref({});
 const info = reactive({ categoryId: '', foodId: '' });
@@ -37,7 +37,13 @@ const onAmend = (categoryId, foodId) => {
 };
 
 onLoad((options) => {
-  food.value = foods.value.find((o) => o._id === options.foodId);
+  let foods = [];
+  market.value.forEach((o) => {
+    if (o.foods) {
+      foods = foods.concat(o.foods);
+    }
+  });
+  food.value = foods.find((o) => o._id === options.foodId);
   info.categoryId = options.categoryId;
   info.foodId = options.foodId;
 });
