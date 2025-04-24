@@ -4,7 +4,7 @@ import type { MarketResponse } from '@/service/market_type.ts';
 
 export const useMarketStore = defineStore('market', {
   state: () => {
-    return { market: [] };
+    return { market: [] as MarketResponse[] };
   },
   actions: {
     updateFoods(market: MarketResponse[]) {

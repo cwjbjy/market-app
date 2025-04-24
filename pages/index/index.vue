@@ -23,25 +23,22 @@
     <verticalTabs :current-type="currentType" />
     <!-- 菜单 -->
     <!-- 底部-->
-    <view v-if="orderFoods.length !== 0" class="u-bottom" @click="menuPopup">
-      <view class="u-bottom__wrap">
+    <view v-if="orderFoods.length !== 0" class="u-bottom">
+      <view class="u-bottom__wrap" @click="menuPopup">
         <view class="u-bottom__bags">
           <uni-badge class="badge" :text="orderFoods?.length" />
           <uni-icons type="cart" size="26" color="red"></uni-icons>
         </view>
         <view class="u-bottom__nums">共{{ orderFoods?.length }}件商品</view>
       </view>
-      <view class="u-bottom__place"> 去点单 </view>
+      <view class="u-bottom__place" @click="orderClick"> 点单 </view>
     </view>
     <!-- 底部 -->
     <uni-popup ref="popup" background-color="#fff" :safe-area="true">
       <view class="popup-wrap">
-        <!-- clearshoppingCar -->
         <view class="emptyShop" @click="clickEmptyShop">
           <uni-icons type="trash" size="16"></uni-icons>清空购物车
         </view>
-        <!-- <u-gap height="80"></u-gap> -->
-        <!-- menulist -->
         <view v-for="(item, index) in orderFoods" :key="index" class="class-item-box">
           <image class="item-menu-images" :src="transformUrl(item.image)" mode="aspectFill"></image>
           <view class="item-menu-name">
@@ -56,26 +53,28 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, watch } from 'vue';
 import { useMarketStore } from '@/store/market';
-import verticalTabs from './components/verticalTabs.vue';
+import { useOrderStore } from '@/store/order';
+import verticalTabs from './components/verticalTabs/verticalTabs.vue';
 import { storeToRefs } from 'pinia';
 import { transformUrl } from '@/utils/url';
-
+import { addOrder } from '@/service/order';
+import { ORDER_REFRESH_HDATA } from '@/common/bus';
 const marketStore = useMarketStore();
+const orderStore = useOrderStore();
 const { market } = storeToRefs(marketStore);
+const { orderFoods } = storeToRefs(orderStore);
+const { updateFoods } = marketStore;
+const { updateOrderFoods } = orderStore;
 
-const orderFoods = computed(() => {
-  const arr = [];
-  market.value.forEach((o) => {
-    o.foods.forEach((child) => {
-      if (child.value !== 0) {
-        arr.push(child);
-      }
-    });
-  });
-  return arr;
-});
+watch(
+  market,
+  () => {
+    updateOrderFoods(market.value);
+  },
+  { deep: true },
+);
 
 const items = ['点单', '编辑'];
 const currentType = ref(0);
@@ -99,7 +98,22 @@ const menuPopup = () => {
   }
 };
 
-const clickEmptyShop = () => {};
+const clickEmptyShop = () => {
+  // 清空购物车
+  updateFoods(market.value);
+  popup.value.close();
+};
+
+const orderClick = () => {
+  addOrder(orderFoods.value).then(() => {
+    // 清空购物车
+    updateFoods(market.value);
+    uni.$emit(ORDER_REFRESH_HDATA);
+    uni.switchTab({
+      url: '/pages/order/order',
+    });
+  });
+};
 </script>
 
 <style lang="scss" scoped>

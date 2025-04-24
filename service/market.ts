@@ -9,21 +9,21 @@ import {
 import request from '@/utils/request';
 
 export const getFood = () => {
-  return request.get<MarketResponse[]>('/getAll');
+  return request.get<MarketResponse[]>('/market/getAll');
 };
 
 export const addFood = (data: AddFoodRequest) => {
-  return request.put('/addFood', data);
+  return request.put('/market/addFood', data);
 };
 
 export const updateFood = (data: UpdateFoodRequest) => {
-  return request.put('/updateFood', data);
+  return request.put('/market/updateFood', data);
 };
 
 export const updateFoodWithoutImage = (data: UpdateFoodWithoutImageRequest) => {
-  return request.put('/updateFoodWithoutImage', data);
+  return request.put('/market/updateFoodWithoutImage', data);
 };
 
 export const deleteFood = (data: DeleteFoodRequest) => {
-  return request.delete('/deleteFood', data);
+  return request.delete('/market/deleteFood', data);
 };

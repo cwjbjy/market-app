@@ -31,16 +31,14 @@
 
 <script setup>
 import { onLoad } from '@dcloudio/uni-app';
-import { storeToRefs } from 'pinia';
 import { ref, reactive, markRaw } from 'vue';
 
-import { REFRESHDATA } from '@/common/bus';
+import { INDEX_REFRESH_HDATA } from '@/common/bus';
 import { addFood, updateFood, updateFoodWithoutImage } from '@/service/market';
-import { useMarketStore } from '@/store/market';
 import { transformUrl } from '@/utils/url';
+import { useMarketFood } from '@/hooks/useMarketFood';
 
-const marketStore = useMarketStore();
-const { market } = storeToRefs(marketStore);
+const { getFoodById, getMarket } = useMarketFood();
 
 let file = markRaw();
 
@@ -50,11 +48,7 @@ const oldImageUrl = ref('');
 const foodId = ref('');
 const categoryId = ref('');
 
-const range = ref([]);
-
-market.value.forEach((o) => {
-  range.value.push({ value: o._id, text: o.name });
-});
+const range = ref(getMarket());
 
 const select = (e) => {
   file = e.tempFiles[0];
@@ -76,7 +70,7 @@ const onAddFood = (image) => {
       },
     ],
   }).then(() => {
-    uni.$emit(REFRESHDATA);
+    uni.$emit(INDEX_REFRESH_HDATA);
     uni.switchTab({
       url: '/pages/index/index',
     });
@@ -94,7 +88,7 @@ const onUpdateFood = (image) => {
     image: image,
     oldImage: oldImageUrl.value,
   }).then(() => {
-    uni.$emit(REFRESHDATA);
+    uni.$emit(INDEX_REFRESH_HDATA);
     uni.switchTab({
       url: '/pages/index/index',
     });
@@ -103,7 +97,7 @@ const onUpdateFood = (image) => {
 
 const uploadImage = (file) => {
   uni.uploadFile({
-    url: '/uploadImage', // 替换为你的 Nest.js 上传接口地址
+    url: '/market/uploadImage', // 替换为你的 Nest.js 上传接口地址
     filePath: file.path, // 文件路径
     name: 'file', // 后端接收文件的字段名
     dataType: 'json',
@@ -130,7 +124,7 @@ const onUpdateFoodWithoutImage = () => {
     describe: formData.describe,
     burden: formData.burden,
   }).then(() => {
-    uni.$emit(REFRESHDATA);
+    uni.$emit(INDEX_REFRESH_HDATA);
     uni.switchTab({
       url: '/pages/index/index',
     });
@@ -204,19 +198,15 @@ onLoad((options) => {
   if (options.foodId) {
     foodId.value = options.foodId;
     categoryId.value = options.categoryId;
-    let foods = [];
-    market.value.forEach((o) => {
-      if (o.foods) {
-        foods = foods.concat(o.foods);
-      }
-    });
-    const food = foods.find((o) => o._id === options.foodId);
-    formData.name = food.name;
-    formData.burden = food.burden;
-    formData.describe = food.describe;
-    formData.category = options.categoryId;
-    imageUrl.value = transformUrl(food.image);
-    oldImageUrl.value = food.image;
+    const food = getFoodById(options.foodId);
+    if (food) {
+      formData.name = food.name;
+      formData.burden = food.burden;
+      formData.describe = food.describe;
+      formData.category = options.categoryId;
+      imageUrl.value = transformUrl(food.image);
+      oldImageUrl.value = food.image;
+    }
   }
 });
 </script>

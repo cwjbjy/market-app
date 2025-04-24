@@ -1,12 +1,12 @@
 // 定义请求配置类型
 interface RequestConfig {
   url: string;
-  method?: "GET" | "POST" | "PUT" | "DELETE" | "OPTIONS" | "HEAD" | "CONNECT" | "TRACE";
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'OPTIONS' | 'HEAD' | 'CONNECT' | 'TRACE';
   data?: any;
   params?: any; // URL 参数 (uni.request 本身不支持 params，需手动处理)
   header?: Record<string, string>;
   showLoading?: boolean;
-  responseType?: "arraybuffer" | "text" | "json";
+  responseType?: 'arraybuffer' | 'text' | 'json';
   [key: string]: any; // 允许其他自定义属性
 }
 
@@ -22,8 +22,8 @@ class Request {
   // 核心请求方法
   request<T = any>(config: RequestConfig): Promise<T> {
     // 合并配置
-    let mergedConfig: RequestConfig = {
-      method: "GET",
+    const mergedConfig: RequestConfig = {
+      method: 'GET',
       showLoading: false,
       ...config,
       header: { ...config.header },
@@ -38,7 +38,7 @@ class Request {
 
     // 显示 Loading
     if (mergedConfig.showLoading) {
-      uni.showLoading({ title: "加载中...", mask: true });
+      uni.showLoading({ title: '加载中...', mask: true });
     }
 
     // 发送请求
@@ -72,19 +72,19 @@ class Request {
   }
 
   get<T>(url: string, params?: Record<string, any>, showLoading?: boolean): Promise<T> {
-    return this.request({ method: "GET", url, params, showLoading });
+    return this.request({ method: 'GET', url, params, showLoading });
   }
 
   delete<T>(url: string, data?: Record<string, any>, showLoading?: boolean): Promise<T> {
-    return this.request({ method: "DELETE", url, data, showLoading });
+    return this.request({ method: 'DELETE', url, data, showLoading });
   }
 
   post<T>(url: string, data?: Record<string, any>, showLoading?: boolean): Promise<T> {
-    return this.request({ method: "POST", url, data, showLoading });
+    return this.request({ method: 'POST', url, data, showLoading });
   }
 
   put<T>(url: string, data?: Record<string, any>, showLoading?: boolean): Promise<T> {
-    return this.request({ method: "PUT", url, data, showLoading });
+    return this.request({ method: 'PUT', url, data, showLoading });
   }
 }
 

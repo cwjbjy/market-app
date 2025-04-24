@@ -1,8 +1,8 @@
 let baseUrl = '';
 if (process.env.NODE_ENV === 'development') {
-  baseUrl = 'http://127.0.0.1:9000/api/market';
+  baseUrl = 'http://127.0.0.1:9000/api';
 } else {
-  baseUrl = 'https://wen.caowj.top/api/market';
+  baseUrl = 'https://wen.caowj.top/api';
 }
 
 // 拦截器配置

@@ -5,6 +5,11 @@ export interface Food {
   image: string;
 }
 
+export interface OrderFood extends Food {
+  _id: string;
+  value: number;
+}
+
 export interface AddFoodRequest {
   categoryId: string;
   foods: Food[];
@@ -36,5 +41,5 @@ export interface MarketResponse {
   _id: string;
   name: string;
   image: string;
-  foods: ({ _id: string; value: number } & Food)[];
+  foods: OrderFood[];
 }
