@@ -10,12 +10,8 @@
     <uni-file-picker v-else file-mediatype="image" limit="1" :auto-upload="false" @select="select" />
     <uni-section title-font-size="16px" title="菜谱名称" type="line"></uni-section>
     <view class="name"><input v-model="formData.name" type="text" placeholder="请设置菜谱名称" /></view>
-    <uni-section title-font-size="16px" title="用料" type="line"></uni-section>
-    <textarea
-      v-model="formData.burden"
-      class="textarea textarea_burden"
-      placeholder="请输入用料,多个用料之间通过'+'分开"
-    ></textarea>
+    <uni-section title-font-size="16px" title="配料" type="line"></uni-section>
+    <textarea v-model="formData.burden" class="textarea textarea_burden" placeholder="请输入配料"></textarea>
     <uni-section title-font-size="16px" title="制作过程" type="line"></uni-section>
     <textarea v-model="formData.describe" class="textarea textarea_describe" placeholder="请输入制作过程"></textarea>
     <uni-section title-font-size="16px" title="选择分类" type="line"></uni-section>
@@ -95,10 +91,10 @@ const onUpdateFood = (image) => {
   });
 };
 
-const uploadImage = (file) => {
+const uploadImage = (path) => {
   uni.uploadFile({
     url: '/market/uploadImage', // 替换为你的 Nest.js 上传接口地址
-    filePath: file.path, // 文件路径
+    filePath: path, // 文件路径
     name: 'file', // 后端接收文件的字段名
     dataType: 'json',
     success(res) {
@@ -113,6 +109,27 @@ const uploadImage = (file) => {
       console.error('上传失败:', err);
     },
   });
+};
+
+const compressImage = (file) => {
+  // #ifndef H5
+  uni.compressImage({
+    src: file.path,
+    quality: 10,
+    success: (res) => {
+      uploadImage(res.tempFilePath);
+    },
+    fail: () => {
+      uni.showToast({
+        title: '图片压缩失败',
+        icon: 'none',
+      });
+    },
+  });
+  // #endif
+  // #ifdef H5
+  uploadImage(file.path);
+  // #endif
 };
 
 const onUpdateFoodWithoutImage = () => {
@@ -186,7 +203,8 @@ const submitForm = () => {
     //未新上传图片
     onUpdateFoodWithoutImage();
   } else {
-    uploadImage(file);
+    //上传前先压缩图片
+    compressImage(file);
   }
 };
 

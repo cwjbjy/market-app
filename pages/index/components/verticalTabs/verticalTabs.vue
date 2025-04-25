@@ -62,7 +62,7 @@
 </template>
 
 <script setup>
-import { onLoad, onUnload } from '@dcloudio/uni-app';
+import { onLoad, onUnload, onPullDownRefresh } from '@dcloudio/uni-app';
 import { ref, nextTick, onMounted, watch, getCurrentInstance } from 'vue';
 import { storeToRefs } from 'pinia';
 import { INDEX_REFRESH_HDATA } from '@/common/bus';
@@ -170,6 +170,13 @@ onLoad(() => {
 
 onUnload(() => {
   uni.$off(INDEX_REFRESH_HDATA);
+});
+
+onPullDownRefresh(() => {
+  getFood().then((res) => {
+    updateFoods(res);
+    uni.stopPullDownRefresh();
+  });
 });
 
 // 在数据加载完成后计算位置
