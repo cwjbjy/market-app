@@ -31,8 +31,10 @@ class Request {
 
     // 处理 URL 参数（手动拼接）
     if (mergedConfig.params) {
-      const params = new URLSearchParams(mergedConfig.params).toString();
-      mergedConfig.url += `?${params}`;
+      const paramsString = Object.keys(mergedConfig.params)
+        .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(mergedConfig.params[key])}`)
+        .join('&');
+      mergedConfig.url += `?${paramsString}`;
       delete mergedConfig.params;
     }
 
@@ -71,20 +73,20 @@ class Request {
     });
   }
 
-  get<T>(url: string, params?: Record<string, any>, showLoading?: boolean): Promise<T> {
-    return this.request({ method: 'GET', url, params, showLoading });
+  get<T>(url: string, options?: Record<string, any>): Promise<T> {
+    return this.request({ method: 'GET', url, params: options?.params, showLoading: options?.showLoading });
   }
 
-  delete<T>(url: string, data?: Record<string, any>, showLoading?: boolean): Promise<T> {
-    return this.request({ method: 'DELETE', url, data, showLoading });
+  delete<T>(url: string, options?: Record<string, any>): Promise<T> {
+    return this.request({ method: 'DELETE', url, data: options?.data, showLoading: options?.showLoading });
   }
 
-  post<T>(url: string, data?: Record<string, any>, showLoading?: boolean): Promise<T> {
-    return this.request({ method: 'POST', url, data, showLoading });
+  post<T>(url: string, options?: Record<string, any>): Promise<T> {
+    return this.request({ method: 'POST', url, data: options?.data, showLoading: options?.showLoading });
   }
 
-  put<T>(url: string, data?: Record<string, any>, showLoading?: boolean): Promise<T> {
-    return this.request({ method: 'PUT', url, data, showLoading });
+  put<T>(url: string, options?: Record<string, any>): Promise<T> {
+    return this.request({ method: 'PUT', url, data: options?.data, showLoading: options?.showLoading });
   }
 }
 

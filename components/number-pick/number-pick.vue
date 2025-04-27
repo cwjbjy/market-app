@@ -1,11 +1,16 @@
 <template>
   <view class="wrapper">
-    <view v-if="props.data.value !== 0" @click.stop="handleClick(-1)">
-      <uni-icons type="minus-filled" size="16" color="red"></uni-icons>
+    <view class="left">
+      <text v-if="props.data.num > 0">销售：{{ props.data.num }}</text>
     </view>
-    <text v-if="props.data.value !== 0" class="num">{{ props.data.value }}</text>
-    <view @click.stop="handleClick(+1)">
-      <uni-icons type="plus-filled" size="16" color="red"></uni-icons>
+    <view class="right">
+      <view v-if="props.data.value !== 0" @click.stop="handleClick(-1)">
+        <uni-icons type="minus-filled" size="16" color="red"></uni-icons>
+      </view>
+      <text v-if="props.data.value !== 0" class="num">{{ props.data.value }}</text>
+      <view @click.stop="handleClick(+1)">
+        <uni-icons type="plus-filled" size="16" color="red"></uni-icons>
+      </view>
     </view>
   </view>
 </template>
@@ -34,8 +39,16 @@ const handleClick = (num) => {
 <style lang="scss">
 .wrapper {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
+  .left {
+    font-size: 24rpx;
+    color: #999;
+  }
+  .right {
+    display: flex;
+    align-items: center;
+  }
 }
 
 .num {

@@ -75,7 +75,7 @@ onLoad((options) => {
 
 .food-image-container {
   width: 100%;
-  height: 400rpx;
+  height: 500rpx;
   overflow: hidden;
   position: relative;
 
@@ -144,6 +144,7 @@ onLoad((options) => {
 
 .action-buttons {
   position: fixed;
+  z-index: 2;
   bottom: 0;
   left: 0;
   right: 0;

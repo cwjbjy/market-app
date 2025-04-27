@@ -66,6 +66,7 @@ const onAddFood = (image) => {
       },
     ],
   }).then(() => {
+    uni.hideLoading();
     uni.$emit(INDEX_REFRESH_HDATA);
     uni.switchTab({
       url: '/pages/index/index',
@@ -84,6 +85,7 @@ const onUpdateFood = (image) => {
     image: image,
     oldImage: oldImageUrl.value,
   }).then(() => {
+    uni.hideLoading();
     uni.$emit(INDEX_REFRESH_HDATA);
     uni.switchTab({
       url: '/pages/index/index',
@@ -112,10 +114,11 @@ const uploadImage = (path) => {
 };
 
 const compressImage = (file) => {
+  uni.showLoading({ title: '加载中...', mask: true });
   // #ifndef H5
   uni.compressImage({
     src: file.path,
-    quality: 10,
+    quality: 50,
     success: (res) => {
       uploadImage(res.tempFilePath);
     },
@@ -190,10 +193,10 @@ const submitForm = () => {
   }
 
   // 校验文件大小（限制为小于 5MB）
-  const maxSize = 5 * 1024 * 1024; // 5MB
+  const maxSize = 10 * 1024 * 1024; // 10MB
   if (file && file.size > maxSize) {
     uni.showToast({
-      title: '图片大小不能超过 5MB',
+      title: '图片大小不能超过 10MB',
       icon: 'none',
     });
     return;

@@ -35,13 +35,16 @@
           <button class="reorder-btn" @click="onDelete(item._id)">删除订单</button>
         </view>
       </view>
+      <view class="bottom">
+        <text>最多展示50条~</text>
+      </view>
     </view>
   </view>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-import { onLoad, onUnload } from '@dcloudio/uni-app';
+import { onLoad, onUnload, onPullDownRefresh } from '@dcloudio/uni-app';
 import { getOrder, deleteOrder } from '@/service/order';
 import { transformUrl } from '@/utils/url';
 import { ORDER_REFRESH_HDATA } from '@/common/bus';
@@ -50,15 +53,18 @@ const orders = ref([]);
 
 //获取数据
 const fetchData = () => {
-  getOrder().then((res) => {
-    orders.value = res;
+  getOrder({ skip: 0, pageSize: 50 }).then((res) => {
+    orders.value = res.foods;
   });
 };
 
 //删除订单
 const onDelete = (orderId) => {
   deleteOrder(orderId).then(() => {
-    fetchData();
+    const findIndex = orders.value.findIndex((item) => item._id === orderId);
+    if (findIndex !== -1) {
+      orders.value.splice(findIndex, 1);
+    }
   });
 };
 
@@ -72,13 +78,24 @@ onLoad(() => {
 onUnload(() => {
   uni.$off(ORDER_REFRESH_HDATA);
 });
+
+onPullDownRefresh(() => {
+  getOrder({ skip: 0, pageSize: 50 }).then((res) => {
+    orders.value = res.foods;
+    uni.stopPullDownRefresh();
+  });
+});
 </script>
 
 <style lang="scss" scoped>
 .order-page {
   padding: 20rpx;
   background-color: #f7f7f7;
-  min-height: 100vh;
+  min-height: calc(100vh - 40rpx);
+  /* h5的页面高度包含底部Tab栏 */
+  /* #ifdef H5 */
+  padding-bottom: 120rpx;
+  /* #endif */
 }
 
 .empty-tip {
@@ -198,5 +215,11 @@ onUnload(() => {
       margin: 0;
     }
   }
+}
+
+.bottom {
+  text-align: center;
+  font-size: 24rpx;
+  color: #999;
 }
 </style>

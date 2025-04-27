@@ -1,6 +1,6 @@
 <template>
   <view>
-    <image style="height: 300rpx; width: 100%; flex-shrink: 0" mode="aspectFill" src="/static/index/banner.png"></image>
+    <image style="height: 400rpx; width: 100%; flex-shrink: 0" mode="aspectFill" src="/static/index/banner.png"></image>
     <!-- 头部 -->
     <view class="header">
       <view class="left">
@@ -61,6 +61,7 @@ import { storeToRefs } from 'pinia';
 import { transformUrl } from '@/utils/url';
 import { addOrder } from '@/service/order';
 import { ORDER_REFRESH_HDATA } from '@/common/bus';
+import { getFood, updateFoodWithNum } from '@/service/market';
 const marketStore = useMarketStore();
 const orderStore = useOrderStore();
 const { market } = storeToRefs(marketStore);
@@ -105,9 +106,17 @@ const clickEmptyShop = () => {
 };
 
 const orderClick = () => {
+  const foodIds = orderFoods.value.map((item) => item._id);
+
+  // 更新商品数量
+  updateFoodWithNum({ foodIds, num: 1 }).then(() => {
+    getFood().then((res) => {
+      updateFoods(res);
+    });
+  });
+
+  // 提交订单
   addOrder(orderFoods.value).then(() => {
-    // 清空购物车
-    updateFoods(market.value);
     uni.$emit(ORDER_REFRESH_HDATA);
     uni.switchTab({
       url: '/pages/order/order',

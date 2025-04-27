@@ -199,11 +199,11 @@ watch(
   display: flex;
   overflow: hidden;
   /* #ifdef H5 */
-  height: calc(100vh - 288rpx - var(--tab-bar-height));
+  height: calc(100vh - 474rpx - var(--tab-bar-height));
   /* #endif */
 
   /* #ifdef MP-WEIXIN */
-  height: calc(100vh - 372rpx);
+  height: calc(100vh - 486rpx);
   /* #endif */
 }
 
@@ -369,7 +369,7 @@ watch(
   text-align: center;
   font-size: 24rpx;
   color: #999;
-  padding: 40rpx 0;
+  padding-bottom: 20rpx;
 }
 
 @keyframes fadeInUp {
