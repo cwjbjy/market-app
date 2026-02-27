@@ -19,7 +19,12 @@
 import { storeToRefs } from 'pinia';
 import { useMarketStore } from '@/store/market';
 
-const props = defineProps(['data']);
+const props = defineProps({
+  data: {
+    type: Object,
+    required: true,
+  },
+});
 
 const marketStore = useMarketStore();
 

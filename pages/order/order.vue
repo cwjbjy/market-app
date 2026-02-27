@@ -24,7 +24,7 @@
             <image class="item-image" :src="transformUrl(item1.image)" mode="aspectFill"></image>
             <view class="item-info">
               <text class="item-name">{{ item1.name }}</text>
-              <text class="item-desc">{{ item1.burden }}</text>
+              <text class="item-desc u-line-2">{{ item1.burden }}</text>
             </view>
           </view>
         </view>
@@ -187,6 +187,13 @@ onPullDownRefresh(() => {
         font-size: 24rpx;
         color: #666;
         line-height: 1.4;
+      }
+      .u-line-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
       }
     }
   }

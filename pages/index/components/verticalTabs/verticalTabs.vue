@@ -322,6 +322,13 @@ watch(
     color: #999;
     flex: 1;
   }
+  .u-line-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 }
 
 .item-menu-price {
