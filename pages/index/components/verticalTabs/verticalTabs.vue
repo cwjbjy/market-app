@@ -320,7 +320,6 @@ watch(
     margin-top: 8rpx;
     font-size: 24rpx;
     color: #999;
-    flex: 1;
   }
   .u-line-2 {
     display: -webkit-box;
