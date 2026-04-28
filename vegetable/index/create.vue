@@ -11,9 +11,9 @@
     <uni-section title-font-size="16px" title="菜谱名称" type="line"></uni-section>
     <view class="name"><input v-model="formData.name" type="text" placeholder="请设置菜谱名称" /></view>
     <uni-section title-font-size="16px" title="配料" type="line"></uni-section>
-    <textarea v-model="formData.burden" class="textarea textarea_burden" placeholder="请输入配料"></textarea>
+    <textarea v-model="formData.burden" class="textarea textarea_burden" placeholder="请输入配料" :maxlength="200"></textarea>
     <uni-section title-font-size="16px" title="制作过程" type="line"></uni-section>
-    <textarea v-model="formData.describe" class="textarea textarea_describe" placeholder="请输入制作过程"></textarea>
+    <textarea v-model="formData.describe" class="textarea textarea_describe" placeholder="请输入制作过程" :maxlength="500"></textarea>
     <uni-section title-font-size="16px" title="选择分类" type="line"></uni-section>
     <uni-data-select
       v-model="formData.category"
