@@ -14,6 +14,7 @@ yarn lint
 ```
 
 **Note:** This project uses HBuilderX for building/running. Use HBuilderX IDE to:
+
 - Run to H5 browser: `运行 > 运行到浏览器 > Chrome`
 - Run to WeChat Mini Program: `运行 > 运行到小程序模拟器 > 微信开发者工具`
 - Build for production: `发行 > 小程序-微信` or `发行 > H5`
@@ -40,32 +41,38 @@ yarn lint
 ### Key Architectural Patterns
 
 **State Management (Pinia):**
+
 - Stores are in `store/` directory
 - Uses `pinia-plugin-persistedstate` for H5 platform persistence
 - Main stores: `market` (food data), `order` (shopping cart), `index` (index page state)
 - Store state is typically initialized with `value: 0` on food items for quantity tracking
 
 **Service Layer:**
+
 - All API calls are in `service/` directory
 - Type definitions are co-located with services (e.g., `market_type.ts`)
 - Uses a custom Request wrapper in `utils/request.ts` that wraps `uni.request`
 - API methods follow REST-like patterns: `getFood()`, `addFood()`, `updateFood()`, `deleteFood()`
 
 **Request Interceptors:**
+
 - `interceptors/request.ts` adds base URL to all requests
-- Development API: `http://127.0.0.1:9000/api`
+- Development API: `http://127.0.0.1:9001/api`
 - Production API: `https://wen.caowj.top/api`
 - Token authentication is commented out but ready to implement
 
 **Event Bus:**
+
 - Uses `uni.$emit()` and `uni.$on()` for cross-component communication
 - Event constants are in `common/bus.ts`: `INDEX_REFRESH_HDATA`, `ORDER_REFRESH_HDATA`
 
 **Image URL Handling:**
+
 - Use `transformUrl()` from `utils/url.ts` to convert relative image URLs to full URLs
 - This handles dev/prod environment differences
 
 **Navigation:**
+
 - Use `uni.navigateTo()` for sub-package pages (e.g., recipe creation)
 - Use `uni.switchTab()` for main tab pages (index, order, user)
 - Tab configuration is in `pages.json`

@@ -1,27 +1,78 @@
 <template>
-  <view class="container">
-    <uni-section title-font-size="16px" title="样品" type="line"></uni-section>
-    <view v-if="imageUrl" style="position: relative">
-      <image class="image" :src="imageUrl" mode="aspectFill"></image>
-      <view class="clear" @click="clear">
-        <uni-icons type="clear" size="12"></uni-icons>
+  <view class="create">
+    <!-- 图片上传区 -->
+    <view class="create__section">
+      <text class="create__section-title">菜品图片</text>
+      <view v-if="imageUrl" class="create__preview">
+        <image class="create__preview-img" :src="imageUrl" mode="aspectFill"></image>
+        <view class="create__preview-clear" @tap="clear">
+          <uni-icons type="clear" size="16" color="#fff"></uni-icons>
+        </view>
+      </view>
+      <view v-else class="create__upload" @tap="pickImage">
+        <uni-icons type="camera-filled" size="36" color="var(--color-text-muted)"></uni-icons>
+        <text class="create__upload-text">点击上传图片</text>
+        <text class="create__upload-hint">支持 JPG、PNG，不超过 10MB</text>
+      </view>
+      <uni-file-picker
+        v-show="false"
+        ref="picker"
+        file-mediatype="image"
+        limit="1"
+        :auto-upload="false"
+        @select="select"
+      />
+    </view>
+
+    <!-- 表单区 -->
+    <view class="create__form-card">
+      <view class="create__field">
+        <text class="create__label">菜谱名称</text>
+        <input
+          v-model="formData.name"
+          class="create__input"
+          type="text"
+          placeholder="输入菜谱名称"
+        />
+      </view>
+
+      <view class="create__field">
+        <text class="create__label">食材配料</text>
+        <textarea
+          v-model="formData.burden"
+          class="create__textarea create__textarea--sm"
+          placeholder="输入配料，用逗号分隔"
+          :maxlength="200"
+        ></textarea>
+      </view>
+
+      <view class="create__field">
+        <text class="create__label">制作过程</text>
+        <textarea
+          v-model="formData.describe"
+          class="create__textarea create__textarea--lg"
+          placeholder="详细描述制作步骤"
+          :maxlength="500"
+        ></textarea>
+      </view>
+
+      <view class="create__field">
+        <text class="create__label">菜品分类</text>
+        <uni-data-select
+          v-model="formData.category"
+          :localdata="range"
+          placeholder="选择分类"
+          @change="change"
+        ></uni-data-select>
       </view>
     </view>
-    <uni-file-picker v-else file-mediatype="image" limit="1" :auto-upload="false" @select="select" />
-    <uni-section title-font-size="16px" title="菜谱名称" type="line"></uni-section>
-    <view class="name"><input v-model="formData.name" type="text" placeholder="请设置菜谱名称" /></view>
-    <uni-section title-font-size="16px" title="配料" type="line"></uni-section>
-    <textarea v-model="formData.burden" class="textarea textarea_burden" placeholder="请输入配料" :maxlength="200"></textarea>
-    <uni-section title-font-size="16px" title="制作过程" type="line"></uni-section>
-    <textarea v-model="formData.describe" class="textarea textarea_describe" placeholder="请输入制作过程" :maxlength="500"></textarea>
-    <uni-section title-font-size="16px" title="选择分类" type="line"></uni-section>
-    <uni-data-select
-      v-model="formData.category"
-      :localdata="range"
-      placeholder="请选择分类"
-      @change="change"
-    ></uni-data-select>
-    <button type="primary" class="submit_btn" @click="submitForm">提交</button>
+
+    <!-- 提交按钮 -->
+    <view class="create__submit-wrap">
+      <view class="create__submit" @tap="submitForm">
+        <text>保存菜品</text>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -52,6 +103,18 @@ const select = (e) => {
 
 const change = (e) => {
   formData.category = e;
+};
+
+const pickImage = () => {
+  uni.chooseImage({
+    count: 1,
+    sizeType: ['compressed'],
+    sourceType: ['album', 'camera'],
+    success: (res) => {
+      imageUrl.value = res.tempFilePaths[0];
+      uni.showToast({ title: '图片已选择', icon: 'none' });
+    },
+  });
 };
 
 const onAddFood = (image) => {
@@ -95,9 +158,9 @@ const onUpdateFood = (image) => {
 
 const uploadImage = (path) => {
   uni.uploadFile({
-    url: '/market/uploadImage', // 替换为你的 Nest.js 上传接口地址
-    filePath: path, // 文件路径
-    name: 'file', // 后端接收文件的字段名
+    url: '/market/uploadImage',
+    filePath: path,
+    name: 'file',
     dataType: 'json',
     success(res) {
       const data = JSON.parse(res.data);
@@ -117,7 +180,7 @@ const compressImage = (file) => {
   uni.showLoading({ title: '加载中...', mask: true });
   // #ifndef H5
   uni.compressImage({
-    src: file.path,
+    src: file.path || file.tempFilePath,
     quality: 50,
     success: (res) => {
       uploadImage(res.tempFilePath);
@@ -131,7 +194,7 @@ const compressImage = (file) => {
   });
   // #endif
   // #ifdef H5
-  uploadImage(file.path);
+  uploadImage(file.path || file.tempFilePath);
   // #endif
 };
 
@@ -152,67 +215,50 @@ const onUpdateFoodWithoutImage = () => {
 };
 
 const submitForm = () => {
-  if (!file && !imageUrl.value) {
-    uni.showToast({
-      title: '请上传图片',
-      icon: 'none',
-    });
+  if (!imageUrl.value) {
+    uni.showToast({ title: '请选择图片', icon: 'none' });
     return;
   }
 
   if (!formData.name) {
-    uni.showToast({
-      title: '请输入菜谱名称',
-      icon: 'none',
-    });
+    uni.showToast({ title: '请输入菜谱名称', icon: 'none' });
     return;
   }
 
   if (!formData.describe) {
-    uni.showToast({
-      title: '请输入操作步骤',
-      icon: 'none',
-    });
+    uni.showToast({ title: '请输入制作步骤', icon: 'none' });
     return;
   }
 
   if (!formData.burden) {
-    uni.showToast({
-      title: '请输入配料',
-      icon: 'none',
-    });
+    uni.showToast({ title: '请输入配料', icon: 'none' });
     return;
   }
 
   if (!formData.category) {
-    uni.showToast({
-      title: '请选择菜谱分类',
-      icon: 'none',
-    });
+    uni.showToast({ title: '请选择分类', icon: 'none' });
     return;
   }
 
-  // 校验文件大小（限制为小于 5MB）
-  const maxSize = 10 * 1024 * 1024; // 10MB
-  if (file && file.size > maxSize) {
-    uni.showToast({
-      title: '图片大小不能超过 10MB',
-      icon: 'none',
-    });
-    return;
-  }
-
-  if (imageUrl.value) {
-    //未新上传图片
+  if (imageUrl.value && foodId.value && !oldImageUrl.value) {
     onUpdateFoodWithoutImage();
-  } else {
-    //上传前先压缩图片
+    return;
+  }
+
+  // 有新的图片文件需要上传
+  if (file && file.path) {
     compressImage(file);
+  } else if (imageUrl.value && !oldImageUrl.value) {
+    // 新选择的图片（通过 chooseImage）
+    compressImage({ path: imageUrl.value });
+  } else {
+    onUpdateFoodWithoutImage();
   }
 };
 
 const clear = () => {
   imageUrl.value = '';
+  file = markRaw();
 };
 
 onLoad((options) => {
@@ -233,52 +279,129 @@ onLoad((options) => {
 </script>
 
 <style lang="scss" scoped>
-.container {
-  padding: 32rpx;
-  padding-top: 0;
+.create {
+  min-height: 100vh;
+  background: var(--color-bg);
+  padding: 24rpx;
+  padding-bottom: 60rpx;
 }
-.image {
-  width: 216rpx;
-  height: 216rpx;
+
+.create__section {
+  margin-bottom: 24rpx;
 }
-.clear {
+.create__section-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 20rpx;
+}
+
+/* 图片上传 */
+.create__preview {
+  position: relative;
+  display: inline-block;
+}
+.create__preview-img {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: var(--radius-md);
+}
+.create__preview-clear {
   position: absolute;
-  left: 176rpx;
-  width: 40rpx;
-  height: 40rpx;
-  top: 0;
+  top: -10rpx;
+  right: -10rpx;
+  width: 44rpx;
+  height: 44rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: var(--color-primary);
+  border-radius: 50%;
+}
+.create__upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14rpx;
+  height: 200rpx;
+  width: 200rpx;
+  border: 2rpx dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+}
+.create__upload-text {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+.create__upload-hint {
+  font-size: 20rpx;
+  color: var(--color-text-muted);
+}
+
+/* 表单卡片 */
+.create__form-card {
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  box-shadow: 0 2rpx 12rpx var(--color-shadow);
+}
+.create__field {
+  margin-bottom: 28rpx;
+}
+.create__label {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 12rpx;
+}
+.create__input {
+  background: var(--color-bg);
+  border: 1rpx solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+.create__textarea {
+  background: var(--color-bg);
+  border: 1rpx solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+  color: var(--color-text);
+  width: 100%;
+  box-sizing: border-box;
+}
+.create__textarea--sm {
+  min-height: 120rpx;
+}
+.create__textarea--lg {
+  min-height: 240rpx;
 }
 
 :deep(.uni-section-header__decoration) {
-  height: 32rpx !important;
-  position: relative;
-  top: 2rpx;
+  display: none;
 }
 
-:deep(.uni-section-header) {
-  padding-left: 0 !important;
+/* 提交按钮 */
+.create__submit-wrap {
+  margin-top: 40rpx;
+  padding: 0 8rpx;
 }
-.name {
-  border: 2rpx solid #f0f0f0;
-  padding: 8rpx 24rpx;
-}
-.textarea {
-  border: 2rpx solid #f0f0f0;
-  width: auto;
-
-  padding: 24rpx;
-  height: auto;
-}
-.textarea_burden {
-  min-height: 96rpx;
-}
-.textarea_describe {
-  min-height: 192rpx;
-}
-.submit_btn {
-  margin-top: 32rpx;
+.create__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92rpx;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+  border-radius: var(--radius-xl);
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 700;
+  box-shadow: 0 6rpx 24rpx rgba(194, 81, 61, 0.35);
 }
 </style>

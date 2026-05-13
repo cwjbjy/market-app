@@ -1,6 +1,7 @@
 import {
   MarketResponse,
   AddFoodRequest,
+  UpdateCategoryRequest,
   UpdateFoodRequest,
   UpdateFoodWithoutImageRequest,
   DeleteFoodRequest,
@@ -50,6 +51,20 @@ export const updateFoodWithoutImage = (data: UpdateFoodWithoutImageRequest) => {
  */
 export const updateFoodWithNum = (data: { foodIds: string[]; num: number }) => {
   return request.put('/market/updateFoodWithNum', { data });
+};
+
+/**
+ * 删除菜品
+ * @param data 包含分类ID、菜品ID和图片路径的请求体
+ * @returns 删除结果
+ */
+/**
+ * 更新分类
+ * @param data 包含分类ID、名称和图片的请求体
+ * @returns 更新后的分类数据
+ */
+export const updateCategory = (data: UpdateCategoryRequest) => {
+  return request.put<MarketResponse>('/market/updateCategory', { data });
 };
 
 /**

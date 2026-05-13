@@ -77,6 +77,18 @@ export interface DeleteFoodRequest {
 }
 
 /**
+ * 更新分类请求
+ */
+export interface UpdateCategoryRequest {
+  /** 分类ID */
+  id: string;
+  /** 分类名称 */
+  name: string;
+  /** 分类图片 */
+  image: string;
+}
+
+/**
  * 市场分类响应
  */
 export interface MarketResponse {
