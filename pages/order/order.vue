@@ -3,7 +3,7 @@
     <!-- 空状态 -->
     <view v-if="orders.length === 0" class="orders__empty">
       <view class="orders__empty-icon">
-        <uni-icons type="list" size="48" color="var(--color-text-muted)"></uni-icons>
+        <uni-icons type="list" size="48" color="#B8A898"></uni-icons>
       </view>
       <text class="orders__empty-title">暂无订单</text>
       <text class="orders__empty-desc">去首页点单吧</text>
@@ -36,7 +36,7 @@
         <view class="order-card__foot">
           <text class="order-card__total">共 {{ item.num }} 件</text>
           <view class="order-card__del" @tap="onDelete(item._id)">
-            <uni-icons type="trash" size="14" color="var(--color-text-muted)"></uni-icons>
+            <uni-icons type="trash" size="14" color="#B8A898"></uni-icons>
             <text>删除</text>
           </view>
         </view>
@@ -106,7 +106,7 @@ onPullDownRefresh(() => {
 <style lang="scss" scoped>
 .orders {
   min-height: 100vh;
-  background: var(--color-bg);
+  background: #FAF6F1;
   padding: 20rpx 24rpx;
   /* #ifdef H5 */
   padding-bottom: calc(20rpx + var(--tab-bar-height));
@@ -128,24 +128,24 @@ onPullDownRefresh(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-bg-warm);
+  background: #F5EDE4;
   border-radius: 50%;
   margin-bottom: 16rpx;
 }
 .orders__empty-title {
   font-size: 30rpx;
   font-weight: 700;
-  color: var(--color-text);
+  color: #2C1810;
 }
 .orders__empty-desc {
   font-size: 24rpx;
-  color: var(--color-text-muted);
+  color: #B8A898;
 }
 .orders__empty-btn {
   margin-top: 24rpx;
   padding: 16rpx 48rpx;
-  background: var(--color-primary);
-  border-radius: var(--radius-xl);
+  background: #C2513D;
+  border-radius: 36rpx;
 }
 .orders__empty-btn text {
   font-size: 26rpx;
@@ -160,35 +160,35 @@ onPullDownRefresh(() => {
   gap: 20rpx;
 }
 .order-card {
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  border-radius: 28rpx;
   overflow: hidden;
-  box-shadow: 0 2rpx 16rpx var(--color-shadow);
+  box-shadow: 0 2rpx 16rpx rgba(44, 24, 16, 0.06);
 }
 .order-card__head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 24rpx 28rpx;
-  background: var(--color-bg-warm);
+  background: #F5EDE4;
 }
 .order-card__date {
   display: flex;
   align-items: center;
   gap: 10rpx;
   font-size: 26rpx;
-  color: var(--color-text-secondary);
+  color: #8B7355;
   font-weight: 500;
 }
 .order-card__date-dot {
   width: 10rpx;
   height: 10rpx;
   border-radius: 50%;
-  background: var(--color-primary);
+  background: #C2513D;
 }
 .order-card__status {
   font-size: 24rpx;
-  color: var(--color-success);
+  color: #7D9B76;
   font-weight: 600;
   padding: 6rpx 16rpx;
   background: rgba(125, 155, 118, 0.12);
@@ -201,7 +201,7 @@ onPullDownRefresh(() => {
   display: flex;
   gap: 18rpx;
   padding: 18rpx 0;
-  border-bottom: 1rpx solid var(--color-border);
+  border-bottom: 1rpx solid #EDE4D8;
 }
 .order-card__food:last-child {
   border-bottom: none;
@@ -209,7 +209,7 @@ onPullDownRefresh(() => {
 .order-card__food-img {
   width: 110rpx;
   height: 110rpx;
-  border-radius: var(--radius-md);
+  border-radius: 20rpx;
   flex-shrink: 0;
 }
 .order-card__food-body {
@@ -221,11 +221,11 @@ onPullDownRefresh(() => {
 .order-card__food-name {
   font-size: 28rpx;
   font-weight: 600;
-  color: var(--color-text);
+  color: #2C1810;
 }
 .order-card__food-burden {
   font-size: 22rpx;
-  color: var(--color-text-secondary);
+  color: #8B7355;
   margin-top: 6rpx;
 }
 .order-card__foot {
@@ -233,11 +233,11 @@ onPullDownRefresh(() => {
   justify-content: space-between;
   align-items: center;
   padding: 20rpx 28rpx;
-  border-top: 1rpx solid var(--color-border);
+  border-top: 1rpx solid #EDE4D8;
 }
 .order-card__total {
   font-size: 26rpx;
-  color: var(--color-text-secondary);
+  color: #8B7355;
   font-weight: 500;
 }
 .order-card__del {
@@ -246,15 +246,15 @@ onPullDownRefresh(() => {
   gap: 4rpx;
   padding: 10rpx 24rpx;
   border-radius: 24rpx;
-  border: 1rpx solid var(--color-border);
+  border: 1rpx solid #EDE4D8;
   font-size: 24rpx;
-  color: var(--color-text-muted);
+  color: #B8A898;
 }
 
 .orders__end {
   text-align: center;
   padding: 32rpx 0;
   font-size: 22rpx;
-  color: var(--color-text-muted);
+  color: #B8A898;
 }
 </style>

@@ -58,7 +58,7 @@ yarn lint
 
 - `interceptors/request.ts` adds base URL to all requests
 - Development API: `http://127.0.0.1:9001/api`
-- Production API: `https://wen.caowj.top/api`
+- Production API: `https://cookbook.caowj.top/api`
 - Token authentication is commented out but ready to implement
 
 **Event Bus:**

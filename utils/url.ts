@@ -3,7 +3,7 @@ export const transformUrl = (url: string) => {
   if (process.env.NODE_ENV === 'development') {
     baseUrl = 'http://127.0.0.1:9001';
   } else {
-    baseUrl = 'https://wen.caowj.top';
+    baseUrl = 'https://cookbook.caowj.top';
   }
   return baseUrl + url;
 };

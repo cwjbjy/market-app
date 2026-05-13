@@ -43,9 +43,6 @@
           >
             <view class="food-card__img-wrap">
               <image class="food-card__img" :src="transformUrl(food.image)" mode="aspectFill" :lazy-load="true"></image>
-              <view v-if="food.num > 0" class="food-card__badge">
-                <text>{{ food.num }}</text>
-              </view>
             </view>
             <view class="food-card__body">
               <text class="food-card__name">{{ food.name }}</text>
@@ -53,7 +50,7 @@
               <view class="food-card__footer">
                 <number-pick v-if="currentType === 0" :data="food"></number-pick>
                 <view v-if="currentType === 1" class="food-card__del" @tap.stop="onDelete(item._id, food)">
-                  <uni-icons type="trash" size="14" color="var(--color-text-muted)"></uni-icons>
+                  <uni-icons type="trash" size="14" color="#B8A898"></uni-icons>
                   <text>删除</text>
                 </view>
               </view>
@@ -82,7 +79,7 @@
             <view class="dialog__img-row">
               <image :src="editPreviewImage" class="dialog__img" mode="aspectFill"></image>
               <view class="dialog__upload" @tap="chooseImage">
-                <uni-icons type="camera" size="18" color="var(--color-text-muted)"></uni-icons>
+                <uni-icons type="camera" size="18" color="#B8A898"></uni-icons>
                 <text>更换</text>
               </view>
             </view>
@@ -321,7 +318,7 @@ watch(
 .vtabs__sidebar {
   width: 168rpx;
   height: 100%;
-  background: var(--color-card);
+  background: #FFFFFF;
   padding-top: 8rpx;
 }
 .vtabs__cat {
@@ -332,15 +329,15 @@ watch(
   justify-content: center;
   height: 148rpx;
   margin: 6rpx 12rpx;
-  border-radius: var(--radius-md);
+  border-radius: 20rpx;
   transition: all 0.3s ease;
   background: transparent;
 }
 .vtabs__cat--active {
-  background: var(--color-primary-soft);
+  background: rgba(194, 81, 61, 0.08);
 }
 .vtabs__cat--active .vtabs__cat-name {
-  color: var(--color-primary);
+  color: #C2513D;
   font-weight: 700;
 }
 .vtabs__cat--active::before {
@@ -351,7 +348,7 @@ watch(
   transform: translateY(-50%);
   width: 6rpx;
   height: 40rpx;
-  background: var(--color-primary);
+  background: #C2513D;
   border-radius: 0 6rpx 6rpx 0;
 }
 .vtabs__cat-icon {
@@ -359,18 +356,18 @@ watch(
   height: 64rpx;
   border-radius: 50%;
   margin-bottom: 10rpx;
-  border: 2rpx solid var(--color-border);
+  border: 2rpx solid #EDE4D8;
   transition:
     transform 0.3s ease,
     border-color 0.3s ease;
 }
 .vtabs__cat--active .vtabs__cat-icon {
   transform: scale(1.08);
-  border-color: var(--color-primary);
+  border-color: #C2513D;
 }
 .vtabs__cat-name {
   font-size: 22rpx;
-  color: var(--color-text-secondary);
+  color: #8B7355;
   transition: color 0.3s;
 }
 .vtabs__cat-edit {
@@ -382,14 +379,14 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-primary);
+  background: #C2513D;
   border-radius: 50%;
 }
 
 /* 右侧内容 */
 .vtabs__content {
   flex: 1;
-  background: var(--color-bg);
+  background: #FAF6F1;
 }
 .vtabs__section {
   padding: 0 24rpx;
@@ -401,19 +398,19 @@ watch(
   padding: 28rpx 8rpx 16rpx;
   font-size: 28rpx;
   font-weight: 700;
-  color: var(--color-text);
+  color: #2C1810;
 }
 .section-title-dot {
   width: 10rpx;
   height: 10rpx;
   border-radius: 50%;
-  background: var(--color-primary);
+  background: #C2513D;
 }
 .section-title-count {
   font-size: 22rpx;
   font-weight: 500;
-  color: var(--color-text-muted);
-  background: var(--color-bg-warm);
+  color: #B8A898;
+  background: #F5EDE4;
   padding: 4rpx 16rpx;
   border-radius: 20rpx;
   margin-left: auto;
@@ -428,10 +425,10 @@ watch(
 }
 .food-card {
   display: flex;
-  background: var(--color-card);
-  border-radius: var(--radius-md);
+  background: #FFFFFF;
+  border-radius: 20rpx;
   overflow: hidden;
-  box-shadow: 0 2rpx 16rpx var(--color-shadow);
+  box-shadow: 0 2rpx 16rpx rgba(44, 24, 16, 0.06);
   transition: transform 0.2s ease;
   animation: cardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -445,22 +442,6 @@ watch(
   width: 100%;
   height: 100%;
 }
-.food-card__badge {
-  position: absolute;
-  top: 8rpx;
-  left: 8rpx;
-  background: var(--color-primary);
-  color: #fff;
-  font-size: 20rpx;
-  font-weight: 700;
-  min-width: 36rpx;
-  height: 36rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  padding: 0 8rpx;
-}
 .food-card__body {
   flex: 1;
   padding: 20rpx 20rpx 20rpx 20rpx;
@@ -470,12 +451,12 @@ watch(
 .food-card__name {
   font-size: 28rpx;
   font-weight: 700;
-  color: var(--color-text);
+  color: #2C1810;
   margin-bottom: 6rpx;
 }
 .food-card__burden {
   font-size: 22rpx;
-  color: var(--color-text-secondary);
+  color: #8B7355;
   flex: 1;
 }
 .food-card__del {
@@ -484,9 +465,9 @@ watch(
   gap: 4rpx;
   padding: 8rpx 16rpx;
   border-radius: 20rpx;
-  background: var(--color-bg-warm);
+  background: #F5EDE4;
   font-size: 22rpx;
-  color: var(--color-text-muted);
+  color: #B8A898;
 }
 
 .vtabs__end {
@@ -496,12 +477,12 @@ watch(
   gap: 16rpx;
   padding: 40rpx 0;
   font-size: 22rpx;
-  color: var(--color-text-muted);
+  color: #B8A898;
 }
 .vtabs__end-line {
   width: 60rpx;
   height: 1rpx;
-  background: var(--color-border);
+  background: #EDE4D8;
 }
 
 /* 编辑弹窗 */
@@ -516,8 +497,8 @@ watch(
 }
 .dialog {
   width: 620rpx;
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  border-radius: 28rpx;
   overflow: hidden;
 }
 .dialog__title {
@@ -525,7 +506,7 @@ watch(
   text-align: center;
   font-size: 30rpx;
   font-weight: 700;
-  color: var(--color-text);
+  color: #2C1810;
   padding: 36rpx 0 20rpx;
 }
 .dialog__body {
@@ -537,17 +518,17 @@ watch(
 .dialog__label {
   display: block;
   font-size: 24rpx;
-  color: var(--color-text-secondary);
+  color: #8B7355;
   margin-bottom: 12rpx;
   font-weight: 500;
 }
 .dialog__input {
-  background: var(--color-bg);
-  border: 1rpx solid var(--color-border);
-  border-radius: var(--radius-sm);
+  background: #FAF6F1;
+  border: 1rpx solid #EDE4D8;
+  border-radius: 12rpx;
   padding: 18rpx 20rpx;
   font-size: 28rpx;
-  color: var(--color-text);
+  color: #2C1810;
 }
 .dialog__img-row {
   display: flex;
@@ -557,8 +538,8 @@ watch(
 .dialog__img {
   width: 120rpx;
   height: 120rpx;
-  border-radius: var(--radius-md);
-  border: 1rpx solid var(--color-border);
+  border-radius: 20rpx;
+  border: 1rpx solid #EDE4D8;
 }
 .dialog__upload {
   display: flex;
@@ -566,14 +547,14 @@ watch(
   align-items: center;
   gap: 6rpx;
   padding: 20rpx 28rpx;
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
+  border-radius: 20rpx;
+  background: #FAF6F1;
   font-size: 22rpx;
-  color: var(--color-text-muted);
+  color: #B8A898;
 }
 .dialog__actions {
   display: flex;
-  border-top: 1rpx solid var(--color-border);
+  border-top: 1rpx solid #EDE4D8;
 }
 .dialog__btn {
   flex: 1;
@@ -583,11 +564,11 @@ watch(
   font-weight: 600;
 }
 .dialog__btn--cancel {
-  color: var(--color-text-muted);
-  border-right: 1rpx solid var(--color-border);
+  color: #B8A898;
+  border-right: 1rpx solid #EDE4D8;
 }
 .dialog__btn--save {
-  color: var(--color-primary);
+  color: #C2513D;
 }
 
 @keyframes cardIn {

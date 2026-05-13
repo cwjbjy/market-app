@@ -16,11 +16,11 @@
         <view class="detail__divider"></view>
         <view class="detail__meta">
           <view class="detail__meta-item">
-            <uni-icons type="list" size="14" color="var(--color-primary)"></uni-icons>
+            <uni-icons type="list" size="14" color="#C2513D"></uni-icons>
             <text>时令精选</text>
           </view>
           <view class="detail__meta-item">
-            <uni-icons type="star-filled" size="14" color="var(--color-accent)"></uni-icons>
+            <uni-icons type="star-filled" size="14" color="#C8963E"></uni-icons>
             <text>推荐菜</text>
           </view>
         </view>
@@ -106,7 +106,7 @@ onLoad((options) => {
 <style lang="scss" scoped>
 .detail {
   min-height: 100vh;
-  background: var(--color-bg);
+  background: #FAF6F1;
   padding-bottom: 140rpx;
 }
 
@@ -146,22 +146,22 @@ onLoad((options) => {
   z-index: 2;
 }
 .detail__name-card {
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  border-radius: 28rpx;
   padding: 32rpx;
-  box-shadow: 0 8rpx 32rpx var(--color-shadow-md);
+  box-shadow: 0 8rpx 32rpx rgba(44, 24, 16, 0.1);
 }
 .detail__name {
   display: block;
   font-size: 40rpx;
   font-weight: 800;
-  color: var(--color-text);
+  color: #2C1810;
   text-align: center;
 }
 .detail__divider {
   width: 60rpx;
   height: 4rpx;
-  background: var(--color-primary);
+  background: #C2513D;
   border-radius: 2rpx;
   margin: 20rpx auto;
 }
@@ -175,7 +175,7 @@ onLoad((options) => {
   align-items: center;
   gap: 6rpx;
   font-size: 22rpx;
-  color: var(--color-text-secondary);
+  color: #8B7355;
 }
 
 /* 内容卡片 */
@@ -183,11 +183,11 @@ onLoad((options) => {
   padding: 24rpx 28rpx;
 }
 .detail__card {
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  border-radius: 28rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 2rpx 12rpx var(--color-shadow);
+  box-shadow: 0 2rpx 12rpx rgba(44, 24, 16, 0.06);
 }
 .detail__card-header {
   display: flex;
@@ -201,18 +201,18 @@ onLoad((options) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-sm);
+  border-radius: 12rpx;
 }
 .detail__card-icon--primary {
-  background: var(--color-primary);
+  background: #C2513D;
 }
 .detail__card-icon--accent {
-  background: var(--color-accent);
+  background: #C8963E;
 }
 .detail__card-title {
   font-size: 30rpx;
   font-weight: 700;
-  color: var(--color-text);
+  color: #2C1810;
 }
 
 /* 配料标签 */
@@ -223,17 +223,17 @@ onLoad((options) => {
 }
 .detail__tag {
   padding: 10rpx 24rpx;
-  background: var(--color-bg-warm);
+  background: #F5EDE4;
   border-radius: 24rpx;
   font-size: 24rpx;
-  color: var(--color-text-secondary);
-  border: 1rpx solid var(--color-border);
+  color: #8B7355;
+  border: 1rpx solid #EDE4D8;
 }
 
 /* 步骤文本 */
 .detail__steps-text {
   font-size: 28rpx;
-  color: var(--color-text-secondary);
+  color: #8B7355;
   line-height: 1.9;
   white-space: pre-line;
 }
@@ -249,7 +249,7 @@ onLoad((options) => {
   /* #ifdef H5 */
   padding-bottom: calc(20rpx + var(--tab-bar-height));
   /* #endif */
-  background: linear-gradient(0deg, var(--color-card) 80%, transparent);
+  background: linear-gradient(0deg, #FFFFFF 80%, transparent);
 }
 .detail__action-btn {
   display: flex;
@@ -257,8 +257,8 @@ onLoad((options) => {
   justify-content: center;
   gap: 10rpx;
   height: 88rpx;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
-  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #C2513D, #E8826E);
+  border-radius: 36rpx;
   color: #fff;
   font-size: 30rpx;
   font-weight: 700;

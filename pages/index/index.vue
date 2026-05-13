@@ -61,7 +61,7 @@
         <view class="cart-popup__header">
           <text class="cart-popup__title">已选菜品</text>
           <view class="cart-popup__clear" @tap="clickEmptyShop">
-            <uni-icons type="trash" size="15" color="var(--color-text-muted)"></uni-icons>
+            <uni-icons type="trash" size="15" color="#B8A898"></uni-icons>
             <text>清空</text>
           </view>
         </view>
@@ -153,7 +153,7 @@ const orderClick = () => {
 <style lang="scss" scoped>
 .page {
   min-height: 100vh;
-  background-color: var(--color-bg);
+  background-color: #FAF6F1;
 }
 
 /* 横幅 — 叠层视差设计 */
@@ -198,8 +198,8 @@ const orderClick = () => {
   align-items: center;
   justify-content: space-between;
   padding: 24rpx 32rpx;
-  background: var(--color-card);
-  border-bottom: 1rpx solid var(--color-border);
+  background: #FFFFFF;
+  border-bottom: 1rpx solid #EDE4D8;
 }
 .toolbar-left {
   display: flex;
@@ -209,20 +209,20 @@ const orderClick = () => {
 .segmented {
   position: relative;
   display: flex;
-  background: var(--color-bg-warm);
-  border-radius: var(--radius-xl);
+  background: #F5EDE4;
+  border-radius: 36rpx;
   padding: 6rpx;
 }
 .seg-item {
   position: relative;
   z-index: 1;
   padding: 12rpx 36rpx;
-  border-radius: var(--radius-xl);
+  border-radius: 36rpx;
   transition: color 0.3s;
 }
 .seg-text {
   font-size: 26rpx;
-  color: var(--color-text-muted);
+  color: #B8A898;
   font-weight: 500;
   transition: color 0.3s;
 }
@@ -236,8 +236,8 @@ const orderClick = () => {
   z-index: 0;
   width: calc(50% - 6rpx);
   height: calc(100% - 12rpx);
-  background: var(--color-primary);
-  border-radius: var(--radius-xl);
+  background: #C2513D;
+  border-radius: 36rpx;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 4rpx 12rpx rgba(194, 81, 61, 0.3);
 }
@@ -250,9 +250,9 @@ const orderClick = () => {
   display: flex;
   align-items: center;
   gap: 6rpx;
-  background: var(--color-primary);
+  background: #C2513D;
   padding: 14rpx 28rpx;
-  border-radius: var(--radius-xl);
+  border-radius: 36rpx;
   box-shadow: 0 4rpx 14rpx rgba(194, 81, 61, 0.25);
 }
 .add-btn-text {
@@ -278,8 +278,8 @@ const orderClick = () => {
 }
 .cart-bar__inner {
   display: flex;
-  background: var(--color-text);
-  border-radius: var(--radius-xl);
+  background: #2C1810;
+  border-radius: 36rpx;
   overflow: hidden;
   box-shadow: 0 8rpx 32rpx rgba(44, 24, 16, 0.18);
 }
@@ -297,7 +297,7 @@ const orderClick = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-primary);
+  background: #C2513D;
   border-radius: 50%;
 }
 .cart-badge {
@@ -319,7 +319,7 @@ const orderClick = () => {
   align-items: center;
   justify-content: center;
   padding: 20rpx 40rpx;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+  background: linear-gradient(135deg, #C2513D, #E8826E);
   color: #fff;
   font-size: 30rpx;
   font-weight: 700;
@@ -341,14 +341,14 @@ const orderClick = () => {
 .cart-popup__title {
   font-size: 32rpx;
   font-weight: 700;
-  color: var(--color-text);
+  color: #2C1810;
 }
 .cart-popup__clear {
   display: flex;
   align-items: center;
   gap: 6rpx;
   font-size: 24rpx;
-  color: var(--color-text-muted);
+  color: #B8A898;
 }
 .cart-popup__list {
   max-height: 50vh;
@@ -358,12 +358,12 @@ const orderClick = () => {
   align-items: center;
   padding: 20rpx 0;
   gap: 20rpx;
-  border-bottom: 1rpx solid var(--color-border);
+  border-bottom: 1rpx solid #EDE4D8;
 }
 .cart-popup__item-img {
   width: 100rpx;
   height: 100rpx;
-  border-radius: var(--radius-md);
+  border-radius: 20rpx;
 }
 .cart-popup__item-body {
   flex: 1;
@@ -371,12 +371,12 @@ const orderClick = () => {
 .cart-popup__item-name {
   font-size: 28rpx;
   font-weight: 600;
-  color: var(--color-text);
+  color: #2C1810;
   display: block;
 }
 .cart-popup__item-burden {
   font-size: 22rpx;
-  color: var(--color-text-secondary);
+  color: #8B7355;
   margin-top: 6rpx;
   display: block;
 }

@@ -10,7 +10,7 @@
         </view>
       </view>
       <view v-else class="create__upload" @tap="pickImage">
-        <uni-icons type="camera-filled" size="36" color="var(--color-text-muted)"></uni-icons>
+        <uni-icons type="camera-filled" size="36" color="#B8A898"></uni-icons>
         <text class="create__upload-text">点击上传图片</text>
         <text class="create__upload-hint">支持 JPG、PNG，不超过 10MB</text>
       </view>
@@ -281,7 +281,7 @@ onLoad((options) => {
 <style lang="scss" scoped>
 .create {
   min-height: 100vh;
-  background: var(--color-bg);
+  background: #FAF6F1;
   padding: 24rpx;
   padding-bottom: 60rpx;
 }
@@ -293,7 +293,7 @@ onLoad((options) => {
   display: block;
   font-size: 28rpx;
   font-weight: 700;
-  color: var(--color-text);
+  color: #2C1810;
   margin-bottom: 20rpx;
 }
 
@@ -305,7 +305,7 @@ onLoad((options) => {
 .create__preview-img {
   width: 200rpx;
   height: 200rpx;
-  border-radius: var(--radius-md);
+  border-radius: 20rpx;
 }
 .create__preview-clear {
   position: absolute;
@@ -316,7 +316,7 @@ onLoad((options) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-primary);
+  background: #C2513D;
   border-radius: 50%;
 }
 .create__upload {
@@ -327,26 +327,26 @@ onLoad((options) => {
   gap: 14rpx;
   height: 200rpx;
   width: 200rpx;
-  border: 2rpx dashed var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-card);
+  border: 2rpx dashed #EDE4D8;
+  border-radius: 20rpx;
+  background: #FFFFFF;
 }
 .create__upload-text {
   font-size: 24rpx;
-  color: var(--color-text-secondary);
+  color: #8B7355;
   font-weight: 500;
 }
 .create__upload-hint {
   font-size: 20rpx;
-  color: var(--color-text-muted);
+  color: #B8A898;
 }
 
 /* 表单卡片 */
 .create__form-card {
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  border-radius: 28rpx;
   padding: 28rpx;
-  box-shadow: 0 2rpx 12rpx var(--color-shadow);
+  box-shadow: 0 2rpx 12rpx rgba(44, 24, 16, 0.06);
 }
 .create__field {
   margin-bottom: 28rpx;
@@ -355,24 +355,24 @@ onLoad((options) => {
   display: block;
   font-size: 26rpx;
   font-weight: 600;
-  color: var(--color-text);
+  color: #2C1810;
   margin-bottom: 12rpx;
 }
 .create__input {
-  background: var(--color-bg);
-  border: 1rpx solid var(--color-border);
-  border-radius: var(--radius-sm);
+  background: #FAF6F1;
+  border: 1rpx solid #EDE4D8;
+  border-radius: 12rpx;
   padding: 20rpx 24rpx;
   font-size: 28rpx;
-  color: var(--color-text);
+  color: #2C1810;
 }
 .create__textarea {
-  background: var(--color-bg);
-  border: 1rpx solid var(--color-border);
-  border-radius: var(--radius-sm);
+  background: #FAF6F1;
+  border: 1rpx solid #EDE4D8;
+  border-radius: 12rpx;
   padding: 20rpx 24rpx;
   font-size: 28rpx;
-  color: var(--color-text);
+  color: #2C1810;
   width: 100%;
   box-sizing: border-box;
 }
@@ -382,11 +382,6 @@ onLoad((options) => {
 .create__textarea--lg {
   min-height: 240rpx;
 }
-
-:deep(.uni-section-header__decoration) {
-  display: none;
-}
-
 /* 提交按钮 */
 .create__submit-wrap {
   margin-top: 40rpx;
@@ -397,8 +392,8 @@ onLoad((options) => {
   align-items: center;
   justify-content: center;
   height: 92rpx;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
-  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #C2513D, #E8826E);
+  border-radius: 36rpx;
   color: #fff;
   font-size: 30rpx;
   font-weight: 700;
