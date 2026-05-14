@@ -30,6 +30,12 @@
 				"style": {
 					"navigationBarTitleText": "菜谱"
 				}
+			},
+			{
+				"path": "category/manage",
+				"style": {
+					"navigationBarTitleText": "分类管理"
+				}
 			}
 		]
 	}],

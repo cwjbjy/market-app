@@ -10,32 +10,22 @@
       </view>
     </view>
 
-    <!-- 模式切换 + 添加按钮 -->
+    <!-- 工具栏 -->
     <view class="toolbar">
-      <view class="toolbar-left">
-        <view class="segmented">
-          <view
-            v-for="(item, index) in items"
-            :key="index"
-            class="seg-item"
-            :class="{ 'seg-item--active': currentType === index }"
-            @tap="onClickItem(index)"
-          >
-            <text class="seg-text">{{ item }}</text>
-          </view>
-          <view class="seg-indicator" :class="currentType === 1 ? 'seg-indicator--right' : ''"></view>
-        </view>
-      </view>
       <view class="toolbar-right">
         <view class="add-btn" @tap="onCreate">
           <uni-icons type="plusempty" size="14" color="#fff"></uni-icons>
           <text class="add-btn-text">添加</text>
         </view>
+        <view class="manage-btn" @tap="onManage">
+          <uni-icons type="gear" size="14" color="#c2513d"></uni-icons>
+          <text class="manage-btn-text">管理</text>
+        </view>
       </view>
     </view>
 
     <!-- 菜单内容 -->
-    <verticalTabs :current-type="currentType" />
+    <verticalTabs />
 
     <!-- 底部购物车栏 -->
     <view v-if="orderFoods.length !== 0" class="cart-bar">
@@ -105,19 +95,17 @@ watch(
   { deep: true },
 );
 
-const items = ['点单', '编辑'];
-const currentType = ref(0);
 const popup = ref(null);
-
-const onClickItem = (index) => {
-  if (currentType.value !== index) {
-    currentType.value = index;
-  }
-};
 
 const onCreate = () => {
   uni.navigateTo({
     url: '/vegetable/index/create',
+  });
+};
+
+const onManage = () => {
+  uni.navigateTo({
+    url: '/vegetable/category/manage',
   });
 };
 
@@ -153,7 +141,7 @@ const orderClick = () => {
 <style lang="scss" scoped>
 .page {
   min-height: 100vh;
-  background-color: #FAF6F1;
+  background-color: #faf6f1;
 }
 
 /* 横幅 — 叠层视差设计 */
@@ -169,7 +157,12 @@ const orderClick = () => {
 .banner-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(44,24,16,0.15) 0%, rgba(44,24,16,0.45) 60%, rgba(44,24,16,0.7) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(44, 24, 16, 0.15) 0%,
+    rgba(44, 24, 16, 0.45) 60%,
+    rgba(44, 24, 16, 0.7) 100%
+  );
 }
 .banner-content {
   position: absolute;
@@ -187,62 +180,23 @@ const orderClick = () => {
 .banner-sub {
   display: block;
   font-size: 24rpx;
-  color: rgba(255,255,255,0.85);
+  color: rgba(255, 255, 255, 0.85);
   margin-top: 8rpx;
   letter-spacing: 1rpx;
 }
 
-/* 工具栏 — 分段控制器 + 按钮 */
+/* 工具栏 */
 .toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 24rpx 32rpx;
-  background: #FFFFFF;
-  border-bottom: 1rpx solid #EDE4D8;
+  background: #ffffff;
+  border-bottom: 1rpx solid #ede4d8;
 }
-.toolbar-left {
+.toolbar-right {
   display: flex;
-}
-
-/* 自定义分段控制器 */
-.segmented {
-  position: relative;
-  display: flex;
-  background: #F5EDE4;
-  border-radius: 36rpx;
-  padding: 6rpx;
-}
-.seg-item {
-  position: relative;
-  z-index: 1;
-  padding: 12rpx 36rpx;
-  border-radius: 36rpx;
-  transition: color 0.3s;
-}
-.seg-text {
-  font-size: 26rpx;
-  color: #B8A898;
-  font-weight: 500;
-  transition: color 0.3s;
-}
-.seg-item--active .seg-text {
-  color: #fff;
-}
-.seg-indicator {
-  position: absolute;
-  top: 6rpx;
-  left: 6rpx;
-  z-index: 0;
-  width: calc(50% - 6rpx);
-  height: calc(100% - 12rpx);
-  background: #C2513D;
-  border-radius: 36rpx;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4rpx 12rpx rgba(194, 81, 61, 0.3);
-}
-.seg-indicator--right {
-  transform: translateX(100%);
+  align-items: center;
 }
 
 /* 添加按钮 */
@@ -250,7 +204,7 @@ const orderClick = () => {
   display: flex;
   align-items: center;
   gap: 6rpx;
-  background: #C2513D;
+  background: #c2513d;
   padding: 14rpx 28rpx;
   border-radius: 36rpx;
   box-shadow: 0 4rpx 14rpx rgba(194, 81, 61, 0.25);
@@ -258,6 +212,23 @@ const orderClick = () => {
 .add-btn-text {
   font-size: 24rpx;
   color: #fff;
+  font-weight: 600;
+}
+
+/* 管理按钮 */
+.manage-btn {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  background: #fff;
+  padding: 14rpx 28rpx;
+  border-radius: 36rpx;
+  border: 1rpx solid #c2513d;
+  margin-left: 16rpx;
+}
+.manage-btn-text {
+  font-size: 24rpx;
+  color: #c2513d;
   font-weight: 600;
 }
 
@@ -278,7 +249,7 @@ const orderClick = () => {
 }
 .cart-bar__inner {
   display: flex;
-  background: #2C1810;
+  background: #2c1810;
   border-radius: 36rpx;
   overflow: hidden;
   box-shadow: 0 8rpx 32rpx rgba(44, 24, 16, 0.18);
@@ -297,7 +268,7 @@ const orderClick = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #C2513D;
+  background: #c2513d;
   border-radius: 50%;
 }
 .cart-badge {
@@ -319,7 +290,7 @@ const orderClick = () => {
   align-items: center;
   justify-content: center;
   padding: 20rpx 40rpx;
-  background: linear-gradient(135deg, #C2513D, #E8826E);
+  background: linear-gradient(135deg, #c2513d, #e8826e);
   color: #fff;
   font-size: 30rpx;
   font-weight: 700;
@@ -341,14 +312,14 @@ const orderClick = () => {
 .cart-popup__title {
   font-size: 32rpx;
   font-weight: 700;
-  color: #2C1810;
+  color: #2c1810;
 }
 .cart-popup__clear {
   display: flex;
   align-items: center;
   gap: 6rpx;
   font-size: 24rpx;
-  color: #B8A898;
+  color: #b8a898;
 }
 .cart-popup__list {
   max-height: 50vh;
@@ -358,7 +329,7 @@ const orderClick = () => {
   align-items: center;
   padding: 20rpx 0;
   gap: 20rpx;
-  border-bottom: 1rpx solid #EDE4D8;
+  border-bottom: 1rpx solid #ede4d8;
 }
 .cart-popup__item-img {
   width: 100rpx;
@@ -371,12 +342,12 @@ const orderClick = () => {
 .cart-popup__item-name {
   font-size: 28rpx;
   font-weight: 600;
-  color: #2C1810;
+  color: #2c1810;
   display: block;
 }
 .cart-popup__item-burden {
   font-size: 22rpx;
-  color: #8B7355;
+  color: #8b7355;
   margin-top: 6rpx;
   display: block;
 }
