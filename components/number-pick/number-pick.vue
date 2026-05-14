@@ -46,6 +46,7 @@ const handleClick = (num) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex: 1;
   .left {
     font-size: 24rpx;
     color: #999;

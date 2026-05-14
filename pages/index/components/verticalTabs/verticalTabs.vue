@@ -1,7 +1,7 @@
 <template>
   <view class="vtabs">
     <!-- 左侧分类栏 -->
-    <scroll-view class="vtabs__sidebar" scroll-y :show-scrollbar="false">
+    <scroll-view class="vtabs__sidebar" scroll-y :show-scrollbar="false" :enhanced="true">
       <view
         v-for="(item, index) in market"
         :key="index"
@@ -9,12 +9,15 @@
         :class="{ 'vtabs__cat--active': current == index }"
         @tap.stop="switchMenu(index)"
       >
-        <image :src="transformUrl(item.image)" class="vtabs__cat-icon" mode="aspectFill"></image>
+        <view class="vtabs__cat-icon-wrap">
+          <image :src="transformUrl(item.image)" class="vtabs__cat-icon" mode="aspectFill"></image>
+        </view>
         <text class="vtabs__cat-name">{{ item.name }}</text>
         <view v-if="currentType === 1" class="vtabs__cat-edit" @tap.stop="openEditDialog(item)">
           <uni-icons type="compose" size="12" color="#fff"></uni-icons>
         </view>
       </view>
+      <view class="vtabs__sidebar-footer"></view>
     </scroll-view>
 
     <!-- 右侧内容区 -->
@@ -26,11 +29,12 @@
       :scroll-with-animation="true"
       :scroll-into-view="isProgrammaticScroll ? `content-${current}` : ''"
       @scroll="handleRightScroll"
+      :enhanced="true"
     >
       <view v-for="(item, index) in market" :key="index" class="vtabs__section">
         <view :id="`content-${index}`" class="vtabs__section-title">
           <view class="section-title-dot"></view>
-          <text>{{ item.name }}</text>
+          <text class="section-title-text">{{ item.name }}</text>
           <view class="section-title-count">{{ item.foods?.length || 0 }}道</view>
         </view>
         <view class="vtabs__food-list">
@@ -50,7 +54,7 @@
               <view class="food-card__footer">
                 <number-pick v-if="currentType === 0" :data="food"></number-pick>
                 <view v-if="currentType === 1" class="food-card__del" @tap.stop="onDelete(item._id, food)">
-                  <uni-icons type="trash" size="14" color="#B8A898"></uni-icons>
+                  <uni-icons type="trash" size="14" color="#b8a898"></uni-icons>
                   <text>删除</text>
                 </view>
               </view>
@@ -60,7 +64,7 @@
       </view>
       <view class="vtabs__end">
         <view class="vtabs__end-line"></view>
-        <text>已经到底啦~</text>
+        <text class="vtabs__end-text">已经到底啦~</text>
         <view class="vtabs__end-line"></view>
       </view>
     </scroll-view>
@@ -68,19 +72,27 @@
     <!-- 编辑分类弹窗 -->
     <view v-if="showEditDialog" class="dialog-mask" @tap="closeEditDialog">
       <view class="dialog" @tap.stop>
-        <text class="dialog__title">编辑分类</text>
+        <view class="dialog__head">
+          <text class="dialog__title">编辑分类</text>
+          <view class="dialog__title-line"></view>
+        </view>
         <view class="dialog__body">
           <view class="dialog__field">
             <text class="dialog__label">分类名称</text>
-            <input class="dialog__input" v-model="editName" placeholder="输入分类名称" />
+            <input
+              class="dialog__input"
+              v-model="editName"
+              placeholder="输入分类名称"
+              placeholder-class="dialog__placeholder"
+            />
           </view>
           <view class="dialog__field">
             <text class="dialog__label">分类图片</text>
             <view class="dialog__img-row">
               <image :src="editPreviewImage" class="dialog__img" mode="aspectFill"></image>
               <view class="dialog__upload" @tap="chooseImage">
-                <uni-icons type="camera" size="18" color="#B8A898"></uni-icons>
-                <text>更换</text>
+                <uni-icons type="camera" size="18" color="#b8a898"></uni-icons>
+                <text class="dialog__upload-text">更换</text>
               </view>
             </view>
           </view>
@@ -181,8 +193,18 @@ const onDetail = (categoryId, foodId) => {
 };
 
 const onDelete = (categoryId, food) => {
-  deleteFood({ categoryId, foodId: food._id, image: food.image }).then(() => {
-    fetchData();
+  uni.showModal({
+    title: '确认删除',
+    content: `确定要删除「${food.name}」吗？`,
+    confirmText: '删除',
+    confirmColor: '#c2513d',
+    success: (res) => {
+      if (res.confirm) {
+        deleteFood({ categoryId, foodId: food._id, image: food.image }).then(() => {
+          fetchData();
+        });
+      }
+    },
   });
 };
 
@@ -303,6 +325,14 @@ watch(
 </script>
 
 <style lang="scss" scoped>
+//
+// 爱情厨房 · 垂直分类标签 — 暖调美食编辑风格
+// 兼容：微信小程序（无 gap / inset / 伪元素过渡 / 重阴影）
+//
+
+/* ============================================
+   容器
+   ============================================ */
 .vtabs {
   display: flex;
   overflow: hidden;
@@ -314,13 +344,20 @@ watch(
   /* #endif */
 }
 
-/* 左侧分类栏 */
+/* ============================================
+   左侧分类栏
+   ============================================ */
 .vtabs__sidebar {
   width: 168rpx;
   height: 100%;
-  background: #FFFFFF;
-  padding-top: 8rpx;
+  background: #ffffff;
+  padding-top: 12rpx;
 }
+
+.vtabs__sidebar-footer {
+  height: 24rpx;
+}
+
 .vtabs__cat {
   position: relative;
   display: flex;
@@ -328,253 +365,377 @@ watch(
   align-items: center;
   justify-content: center;
   height: 148rpx;
-  margin: 6rpx 12rpx;
+  margin: 8rpx 16rpx;
   border-radius: 20rpx;
-  transition: all 0.3s ease;
   background: transparent;
+  transition: background 0.25s ease;
+
+  &--active {
+
+    .vtabs__cat-name {
+      color: #c2513d;
+      font-weight: 700;
+    }
+
+    .vtabs__cat-icon-wrap {
+      border-color: #c2513d;
+      transform: scale(1.06);
+    }
+  }
+
+  &--active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6rpx;
+    height: 44rpx;
+    background: #c2513d;
+    border-radius: 0 6rpx 6rpx 0;
+  }
 }
-.vtabs__cat--active {
-  background: rgba(194, 81, 61, 0.08);
-}
-.vtabs__cat--active .vtabs__cat-name {
-  color: #C2513D;
-  font-weight: 700;
-}
-.vtabs__cat--active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 6rpx;
-  height: 40rpx;
-  background: #C2513D;
-  border-radius: 0 6rpx 6rpx 0;
-}
-.vtabs__cat-icon {
-  width: 64rpx;
-  height: 64rpx;
+
+.vtabs__cat-icon-wrap {
+  width: 72rpx;
+  height: 72rpx;
   border-radius: 50%;
   margin-bottom: 10rpx;
-  border: 2rpx solid #EDE4D8;
-  transition:
-    transform 0.3s ease,
-    border-color 0.3s ease;
+  border: 2rpx solid #ede4d8;
+  overflow: hidden;
+  transition: transform 0.3s ease, border-color 0.25s ease;
 }
-.vtabs__cat--active .vtabs__cat-icon {
-  transform: scale(1.08);
-  border-color: #C2513D;
+
+.vtabs__cat-icon {
+  width: 100%;
+  height: 100%;
 }
+
 .vtabs__cat-name {
   font-size: 22rpx;
-  color: #8B7355;
-  transition: color 0.3s;
+  color: #8b7355;
+  line-height: 1.3;
+  text-align: center;
+  transition: color 0.25s;
+  max-width: 120rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+
 .vtabs__cat-edit {
   position: absolute;
   top: 8rpx;
   right: 8rpx;
-  width: 32rpx;
-  height: 32rpx;
+  width: 34rpx;
+  height: 34rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #C2513D;
+  background: #c2513d;
   border-radius: 50%;
 }
 
-/* 右侧内容 */
+/* ============================================
+   右侧内容区
+   ============================================ */
 .vtabs__content {
   flex: 1;
-  background: #FAF6F1;
+  background: #faf6f1;
 }
+
 .vtabs__section {
   padding: 0 24rpx;
 }
+
+/* 分区标题 */
 .vtabs__section-title {
   display: flex;
   align-items: center;
-  gap: 12rpx;
-  padding: 28rpx 8rpx 16rpx;
+  padding: 32rpx 8rpx 18rpx;
   font-size: 28rpx;
   font-weight: 700;
-  color: #2C1810;
+  color: #2c1810;
 }
+
 .section-title-dot {
   width: 10rpx;
   height: 10rpx;
   border-radius: 50%;
-  background: #C2513D;
+  background: #c2513d;
+  flex-shrink: 0;
+  margin-right: 12rpx;
 }
+
+.section-title-text {
+  flex-shrink: 0;
+  margin-right: 12rpx;
+}
+
 .section-title-count {
   font-size: 22rpx;
   font-weight: 500;
-  color: #B8A898;
-  background: #F5EDE4;
+  color: #b8a898;
+  background: #f0e9e0;
   padding: 4rpx 16rpx;
   border-radius: 20rpx;
   margin-left: auto;
 }
 
-/* 食物卡片 */
+/* 食物卡片列表 */
 .vtabs__food-list {
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
   padding-bottom: 24rpx;
 }
+
 .food-card {
   display: flex;
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 20rpx;
   overflow: hidden;
-  box-shadow: 0 2rpx 16rpx rgba(44, 24, 16, 0.06);
+  border: 1rpx solid #ede4d8;
+  /* #ifdef H5 */
+  box-shadow: 0 2rpx 12rpx rgba(44, 24, 16, 0.05);
+  /* #endif */
   transition: transform 0.2s ease;
-  animation: cardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  margin-bottom: 16rpx;
 }
+
+.food-card:last-child {
+  margin-bottom: 0;
+}
+
 .food-card__img-wrap {
-  position: relative;
   width: 180rpx;
   height: 160rpx;
   flex-shrink: 0;
+  background: #fdf8f2;
 }
+
 .food-card__img {
   width: 100%;
   height: 100%;
 }
+
 .food-card__body {
   flex: 1;
-  padding: 20rpx 20rpx 20rpx 20rpx;
+  padding: 20rpx 20rpx 0 24rpx;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
 }
+
 .food-card__name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #2C1810;
+  color: #2c1810;
   margin-bottom: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+
 .food-card__burden {
   font-size: 22rpx;
-  color: #8B7355;
-  flex: 1;
+  color: #8b7355;
+  line-height: 1.5;
+  height: 32rpx;
+  overflow: hidden;
+  // white-space: nowrap;
+  text-overflow: ellipsis;
 }
+
+.food-card__footer {
+  display: flex;
+  align-items: center;
+
+  :deep(number-pick) {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
 .food-card__del {
   display: flex;
   align-items: center;
   gap: 4rpx;
   padding: 8rpx 16rpx;
   border-radius: 20rpx;
-  background: #F5EDE4;
+  background: #faf6f1;
   font-size: 22rpx;
-  color: #B8A898;
+  color: #b8a898;
 }
 
+/* ============================================
+   底部结束提示
+   ============================================ */
 .vtabs__end {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16rpx;
-  padding: 40rpx 0;
-  font-size: 22rpx;
-  color: #B8A898;
-}
-.vtabs__end-line {
-  width: 60rpx;
-  height: 1rpx;
-  background: #EDE4D8;
+  padding: 40rpx 0 32rpx;
 }
 
-/* 编辑弹窗 */
+.vtabs__end-line {
+  width: 64rpx;
+  height: 1rpx;
+  background: #ede4d8;
+}
+
+.vtabs__end-text {
+  font-size: 22rpx;
+  color: #b8a898;
+  margin: 0 16rpx;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   编辑分类弹窗
+   ============================================ */
 .dialog-mask {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: rgba(44, 24, 16, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 999;
 }
+
 .dialog {
   width: 620rpx;
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 28rpx;
   overflow: hidden;
 }
-.dialog__title {
-  display: block;
+
+.dialog__head {
+  padding: 40rpx 0 16rpx;
   text-align: center;
-  font-size: 30rpx;
-  font-weight: 700;
-  color: #2C1810;
-  padding: 36rpx 0 20rpx;
 }
+
+.dialog__title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #2c1810;
+}
+
+.dialog__title-line {
+  width: 48rpx;
+  height: 4rpx;
+  background: #c2513d;
+  border-radius: 2rpx;
+  margin: 16rpx auto 0;
+}
+
 .dialog__body {
   padding: 0 40rpx 32rpx;
 }
+
 .dialog__field {
-  margin-bottom: 24rpx;
+  margin-bottom: 28rpx;
 }
+
+.dialog__field:last-child {
+  margin-bottom: 0;
+}
+
 .dialog__label {
   display: block;
   font-size: 24rpx;
-  color: #8B7355;
+  color: #8b7355;
   margin-bottom: 12rpx;
   font-weight: 500;
 }
+
 .dialog__input {
-  background: #FAF6F1;
-  border: 1rpx solid #EDE4D8;
+  background: #faf6f1;
+  border: 1rpx solid #ede4d8;
   border-radius: 12rpx;
   padding: 18rpx 20rpx;
   font-size: 28rpx;
-  color: #2C1810;
+  color: #2c1810;
 }
+
+.dialog__placeholder {
+  color: #b8a898;
+}
+
 .dialog__img-row {
   display: flex;
   align-items: center;
-  gap: 20rpx;
 }
+
 .dialog__img {
   width: 120rpx;
   height: 120rpx;
   border-radius: 20rpx;
-  border: 1rpx solid #EDE4D8;
+  border: 1rpx solid #ede4d8;
+  flex-shrink: 0;
+  margin-right: 24rpx;
 }
+
 .dialog__upload {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6rpx;
   padding: 20rpx 28rpx;
   border-radius: 20rpx;
-  background: #FAF6F1;
-  font-size: 22rpx;
-  color: #B8A898;
+  background: #faf6f1;
 }
+
+.dialog__upload-text {
+  font-size: 22rpx;
+  color: #b8a898;
+  margin-top: 6rpx;
+}
+
 .dialog__actions {
   display: flex;
-  border-top: 1rpx solid #EDE4D8;
+  border-top: 1rpx solid #ede4d8;
 }
+
 .dialog__btn {
   flex: 1;
   text-align: center;
   padding: 28rpx 0;
   font-size: 28rpx;
   font-weight: 600;
-}
-.dialog__btn--cancel {
-  color: #B8A898;
-  border-right: 1rpx solid #EDE4D8;
-}
-.dialog__btn--save {
-  color: #C2513D;
+  transition: background 0.2s ease;
 }
 
+.dialog__btn--cancel {
+  color: #b8a898;
+}
+
+.dialog__btn--save {
+  color: #c2513d;
+  position: relative;
+}
+
+.dialog__btn--save::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 1rpx;
+  background: #ede4d8;
+}
+
+/* ============================================
+   卡片入场动画
+   ============================================ */
 @keyframes cardIn {
   from {
     opacity: 0;
-    transform: translateY(16rpx);
+    transform: translateY(20rpx);
   }
   to {
     opacity: 1;

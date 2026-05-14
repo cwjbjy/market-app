@@ -38,11 +38,7 @@
           <text class="detail__card-title">食材配料</text>
         </view>
         <view class="detail__tags">
-          <text
-            v-for="(tag, ti) in burdenTags"
-            :key="ti"
-            class="detail__tag"
-          >{{ tag }}</text>
+          <text v-for="(tag, ti) in burdenTags" :key="ti" class="detail__tag">{{ tag }}</text>
         </view>
       </view>
 
@@ -83,7 +79,7 @@ const info = reactive({ categoryId: '', foodId: '' });
 
 const burdenTags = computed(() => {
   const burden = food.value?.burden || '';
-  return burden.split(/[,，、\s]+/).filter(Boolean);
+  return burden.split(/[,，、。\s]+/).filter(Boolean);
 });
 
 const goBack = () => {
@@ -106,7 +102,7 @@ onLoad((options) => {
 <style lang="scss" scoped>
 .detail {
   min-height: 100vh;
-  background: #FAF6F1;
+  background: #faf6f1;
   padding-bottom: 140rpx;
 }
 
@@ -123,7 +119,7 @@ onLoad((options) => {
 .detail__hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(44,24,16,0.1) 0%, rgba(44,24,16,0.35) 50%, rgba(44,24,16,0.7) 100%);
+  background: linear-gradient(180deg, rgba(44, 24, 16, 0.1) 0%, rgba(44, 24, 16, 0.35) 50%, rgba(44, 24, 16, 0.7) 100%);
 }
 .detail__back {
   position: absolute;
@@ -134,7 +130,7 @@ onLoad((options) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
   border-radius: 50%;
   backdrop-filter: blur(8rpx);
 }
@@ -146,7 +142,7 @@ onLoad((options) => {
   z-index: 2;
 }
 .detail__name-card {
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 28rpx;
   padding: 32rpx;
   box-shadow: 0 8rpx 32rpx rgba(44, 24, 16, 0.1);
@@ -155,13 +151,13 @@ onLoad((options) => {
   display: block;
   font-size: 40rpx;
   font-weight: 800;
-  color: #2C1810;
+  color: #2c1810;
   text-align: center;
 }
 .detail__divider {
   width: 60rpx;
   height: 4rpx;
-  background: #C2513D;
+  background: #c2513d;
   border-radius: 2rpx;
   margin: 20rpx auto;
 }
@@ -175,7 +171,7 @@ onLoad((options) => {
   align-items: center;
   gap: 6rpx;
   font-size: 22rpx;
-  color: #8B7355;
+  color: #8b7355;
 }
 
 /* 内容卡片 */
@@ -183,7 +179,7 @@ onLoad((options) => {
   padding: 24rpx 28rpx;
 }
 .detail__card {
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 28rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
@@ -204,15 +200,15 @@ onLoad((options) => {
   border-radius: 12rpx;
 }
 .detail__card-icon--primary {
-  background: #C2513D;
+  background: #c2513d;
 }
 .detail__card-icon--accent {
-  background: #C8963E;
+  background: #c8963e;
 }
 .detail__card-title {
   font-size: 30rpx;
   font-weight: 700;
-  color: #2C1810;
+  color: #2c1810;
 }
 
 /* 配料标签 */
@@ -223,17 +219,17 @@ onLoad((options) => {
 }
 .detail__tag {
   padding: 10rpx 24rpx;
-  background: #F5EDE4;
+  background: #f5ede4;
   border-radius: 24rpx;
   font-size: 24rpx;
-  color: #8B7355;
-  border: 1rpx solid #EDE4D8;
+  color: #8b7355;
+  border: 1rpx solid #ede4d8;
 }
 
 /* 步骤文本 */
 .detail__steps-text {
   font-size: 28rpx;
-  color: #8B7355;
+  color: #8b7355;
   line-height: 1.9;
   white-space: pre-line;
 }
@@ -249,7 +245,7 @@ onLoad((options) => {
   /* #ifdef H5 */
   padding-bottom: calc(20rpx + var(--tab-bar-height));
   /* #endif */
-  background: linear-gradient(0deg, #FFFFFF 80%, transparent);
+  background: linear-gradient(0deg, #ffffff 80%, transparent);
 }
 .detail__action-btn {
   display: flex;
@@ -257,7 +253,7 @@ onLoad((options) => {
   justify-content: center;
   gap: 10rpx;
   height: 88rpx;
-  background: linear-gradient(135deg, #C2513D, #E8826E);
+  background: linear-gradient(135deg, #c2513d, #e8826e);
   border-radius: 36rpx;
   color: #fff;
   font-size: 30rpx;
