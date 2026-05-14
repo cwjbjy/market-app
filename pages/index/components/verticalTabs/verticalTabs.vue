@@ -38,28 +38,33 @@
           <view class="section-title-count">{{ item.foods?.length || 0 }}道</view>
         </view>
         <view class="vtabs__food-list">
-          <view
-            v-for="(food, fi) in item.foods"
-            :key="fi"
-            class="food-card"
-            :style="{ animationDelay: `${fi * 0.06}s` }"
-            @tap="onDetail(item._id, food._id)"
-          >
-            <view class="food-card__img-wrap">
-              <image class="food-card__img" :src="transformUrl(food.image)" mode="aspectFill" :lazy-load="true"></image>
-            </view>
-            <view class="food-card__body">
-              <text class="food-card__name">{{ food.name }}</text>
-              <text class="food-card__burden">配料：{{ food.burden }}</text>
-              <view class="food-card__footer">
-                <number-pick v-if="currentType === 0" :data="food"></number-pick>
-                <view v-if="currentType === 1" class="food-card__del" @tap.stop="onDelete(item._id, food)">
-                  <uni-icons type="trash" size="14" color="#b8a898"></uni-icons>
-                  <text>删除</text>
+          <uni-swipe-action>
+            <uni-swipe-action-item
+              v-for="(food, fi) in item.foods"
+              :key="fi"
+              :right-options="rightOptions"
+              @click="onSwipeClick($event, item._id, food)"
+              class="food-card__del"
+            >
+              <view class="food-card" :style="{ animationDelay: `${fi * 0.06}s` }" @tap="onDetail(item._id, food._id)">
+                <view class="food-card__img-wrap">
+                  <image
+                    class="food-card__img"
+                    :src="transformUrl(food.image)"
+                    mode="aspectFill"
+                    :lazy-load="true"
+                  ></image>
+                </view>
+                <view class="food-card__body">
+                  <text class="food-card__name">{{ food.name }}</text>
+                  <text class="food-card__burden">配料：{{ food.burden }}</text>
+                  <view class="food-card__footer">
+                    <number-pick v-if="currentType === 0" :data="food"></number-pick>
+                  </view>
                 </view>
               </view>
-            </view>
-          </view>
+            </uni-swipe-action-item>
+          </uni-swipe-action>
         </view>
       </view>
       <view class="vtabs__end">
@@ -127,6 +132,18 @@ const marketStore = useMarketStore();
 
 const { market } = storeToRefs(marketStore);
 
+// 右滑删除按钮配置
+const rightOptions = ref([
+  {
+    text: '删除',
+    style: {
+      backgroundColor: '#c2513d',
+      color: '#FFFFFF',
+      fontSize: '28rpx',
+    },
+  },
+]);
+
 const { updateFoods } = marketStore;
 
 const current = ref(0);
@@ -192,6 +209,14 @@ const onDetail = (categoryId, foodId) => {
   });
 };
 
+// 滑动删除点击事件
+const onSwipeClick = (e, categoryId, food) => {
+  if (e.content.text === '删除') {
+    onDelete(categoryId, food);
+  }
+};
+
+// 删除确认
 const onDelete = (categoryId, food) => {
   uni.showModal({
     title: '确认删除',
@@ -371,7 +396,6 @@ watch(
   transition: background 0.25s ease;
 
   &--active {
-
     .vtabs__cat-name {
       color: #c2513d;
       font-weight: 700;
@@ -403,7 +427,9 @@ watch(
   margin-bottom: 10rpx;
   border: 2rpx solid #ede4d8;
   overflow: hidden;
-  transition: transform 0.3s ease, border-color 0.25s ease;
+  transition:
+    transform 0.3s ease,
+    border-color 0.25s ease;
 }
 
 .vtabs__cat-icon {
@@ -486,7 +512,6 @@ watch(
 .vtabs__food-list {
   display: flex;
   flex-direction: column;
-  padding-bottom: 24rpx;
 }
 
 .food-card {
@@ -500,11 +525,7 @@ watch(
   /* #endif */
   transition: transform 0.2s ease;
   animation: cardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-  margin-bottom: 16rpx;
-}
-
-.food-card:last-child {
-  margin-bottom: 0;
+  // margin-bottom: 16rpx;
 }
 
 .food-card__img-wrap {
@@ -559,14 +580,7 @@ watch(
 }
 
 .food-card__del {
-  display: flex;
-  align-items: center;
-  gap: 4rpx;
-  padding: 8rpx 16rpx;
-  border-radius: 20rpx;
-  background: #faf6f1;
-  font-size: 22rpx;
-  color: #b8a898;
+  margin-bottom: 16rpx;
 }
 
 /* ============================================
