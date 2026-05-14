@@ -43,7 +43,7 @@
               @click="onSwipeClick($event, item._id, food)"
               class="food-card__del"
             >
-              <view class="food-card" :style="{ animationDelay: `${fi * 0.06}s` }" @tap="onDetail(item._id, food._id)">
+              <view class="food-card" :style="{ animationDelay: `${fi * 0.06}s`, marginBottom: fi === item.foods.length - 1 ? '0' : '' }" @tap="onDetail(item._id, food._id)">
                 <view class="food-card__img-wrap">
                   <image
                     class="food-card__img"
@@ -380,7 +380,7 @@ watch(
   /* #endif */
   transition: transform 0.2s ease;
   animation: cardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-  // margin-bottom: 16rpx;
+  margin-bottom: 16rpx;
 }
 
 .food-card__img-wrap {
@@ -435,7 +435,7 @@ watch(
 }
 
 .food-card__del {
-  margin-bottom: 16rpx;
+  // margin-bottom: 16rpx;
 }
 
 /* ============================================
