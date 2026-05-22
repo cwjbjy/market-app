@@ -1,94 +1,106 @@
 <template>
-  <view class="vtabs">
-    <!-- 左侧分类栏 -->
-    <scroll-view class="vtabs__sidebar" scroll-y :show-scrollbar="false" :enhanced="true">
-      <view
-        v-for="(item, index) in market"
-        :key="index"
-        class="vtabs__cat"
-        :class="{ 'vtabs__cat--active': current == index }"
-        @tap.stop="switchMenu(index)"
+  <view>
+    <view v-if="!filteredMarket.length" class="vtabs__empty">
+      <uni-icons type="search" size="48" color="#b8a898"></uni-icons>
+      <text class="vtabs__empty-title">暂无相关菜品</text>
+      <text class="vtabs__empty-sub">换个关键词试试吧</text>
+    </view>
+    <view v-else class="vtabs">
+      <!-- 左侧分类栏 -->
+      <scroll-view class="vtabs__sidebar" scroll-y :show-scrollbar="false" :enhanced="true">
+        <view
+          v-for="(item, index) in filteredMarket"
+          :key="index"
+          class="vtabs__cat"
+          :class="{ 'vtabs__cat--active': current == index }"
+          @tap.stop="switchMenu(index)"
+        >
+          <view class="vtabs__cat-icon-wrap">
+            <image :src="transformUrl(item.image)" class="vtabs__cat-icon" mode="aspectFill"></image>
+          </view>
+          <text class="vtabs__cat-name">{{ item.name }}</text>
+        </view>
+        <view class="vtabs__sidebar-footer"></view>
+      </scroll-view>
+      <!-- 右侧内容区 -->
+      <scroll-view
+        ref="rightScrollView"
+        scroll-y
+        class="vtabs__content"
+        :show-scrollbar="false"
+        :scroll-with-animation="true"
+        :scroll-into-view="isProgrammaticScroll ? `content-${current}` : ''"
+        @scroll="handleRightScroll"
+        :enhanced="true"
       >
-        <view class="vtabs__cat-icon-wrap">
-          <image :src="transformUrl(item.image)" class="vtabs__cat-icon" mode="aspectFill"></image>
-        </view>
-        <text class="vtabs__cat-name">{{ item.name }}</text>
-      </view>
-      <view class="vtabs__sidebar-footer"></view>
-    </scroll-view>
-
-    <!-- 右侧内容区 -->
-    <scroll-view
-      ref="rightScrollView"
-      scroll-y
-      class="vtabs__content"
-      :show-scrollbar="false"
-      :scroll-with-animation="true"
-      :scroll-into-view="isProgrammaticScroll ? `content-${current}` : ''"
-      @scroll="handleRightScroll"
-      :enhanced="true"
-    >
-      <view v-for="(item, index) in market" :key="index" class="vtabs__section">
-        <view :id="`content-${index}`" class="vtabs__section-title">
-          <view class="section-title-dot"></view>
-          <text class="section-title-text">{{ item.name }}</text>
-          <view class="section-title-count">{{ item.foods?.length || 0 }}道</view>
-        </view>
-        <view class="vtabs__food-list">
-          <uni-swipe-action>
-            <view
-              v-for="(food, fi) in item.foods"
-              :key="fi"
-              class="food-card__del"
-              :style="{ marginBottom: fi === item.foods.length - 1 ? '0' : '' }"
-            >
-              <uni-swipe-action-item
-                :right-options="rightOptions"
-                @click="onSwipeClick($event, item._id, food)"
+        <view v-for="(item, index) in filteredMarket" :key="index" class="vtabs__section">
+          <view :id="`content-${index}`" class="vtabs__section-title">
+            <view class="section-title-dot"></view>
+            <text class="section-title-text">{{ item.name }}</text>
+            <view class="section-title-count">{{ item.foods?.length || 0 }}道</view>
+          </view>
+          <view class="vtabs__food-list">
+            <uni-swipe-action>
+              <view
+                v-for="(food, fi) in item.foods"
+                :key="fi"
+                class="food-card__del"
+                :style="{ marginBottom: fi === item.foods.length - 1 ? '0' : '' }"
               >
-                <view class="food-card" :style="{ animationDelay: `${fi * 0.06}s` }" @tap="onDetail(item._id, food._id)">
-                <view class="food-card__img-wrap">
-                  <image
-                    class="food-card__img"
-                    :src="transformUrl(food.image)"
-                    mode="aspectFill"
-                    :lazy-load="true"
-                  ></image>
-                </view>
-                <view class="food-card__body">
-                  <text class="food-card__name">{{ food.name }}</text>
-                  <text class="food-card__burden">配料：{{ food.burden }}</text>
-                  <view class="food-card__footer">
-                    <number-pick :data="food"></number-pick>
+                <uni-swipe-action-item :right-options="rightOptions" @click="onSwipeClick($event, item._id, food)">
+                  <view
+                    class="food-card"
+                    :style="{ animationDelay: `${fi * 0.06}s` }"
+                    @tap="onDetail(item._id, food._id)"
+                  >
+                    <view class="food-card__img-wrap">
+                      <image
+                        class="food-card__img"
+                        :src="transformUrl(food.image)"
+                        mode="aspectFill"
+                        :lazy-load="true"
+                      ></image>
+                    </view>
+                    <view class="food-card__body">
+                      <text class="food-card__name">{{ food.name }}</text>
+                      <text class="food-card__burden">配料：{{ food.burden }}</text>
+                      <view class="food-card__footer">
+                        <number-pick :data="food"></number-pick>
+                      </view>
+                    </view>
                   </view>
-                </view>
+                </uni-swipe-action-item>
               </view>
-              </uni-swipe-action-item>
-            </view>
-          </uni-swipe-action>
+            </uni-swipe-action>
+          </view>
         </view>
-      </view>
-      <view class="vtabs__end">
-        <view class="vtabs__end-line"></view>
-        <text class="vtabs__end-text">已经到底啦~</text>
-        <view class="vtabs__end-line"></view>
-      </view>
-    </scroll-view>
+        <view class="vtabs__end">
+          <view class="vtabs__end-line"></view>
+          <text class="vtabs__end-text">已经到底啦~</text>
+          <view class="vtabs__end-line"></view>
+        </view>
+      </scroll-view>
+    </view>
   </view>
 </template>
 
 <script setup>
 import { onLoad, onUnload, onPullDownRefresh } from '@dcloudio/uni-app';
-import { ref, nextTick, onMounted, watch, getCurrentInstance } from 'vue';
+import { ref, computed, nextTick, onMounted, watch, getCurrentInstance } from 'vue';
 import { storeToRefs } from 'pinia';
 import { INDEX_REFRESH_HDATA } from '@/common/bus';
 import { getFood, deleteFood } from '@/service/market';
 import { useMarketStore } from '@/store/market';
 import { transformUrl } from '@/utils/url';
+import { matchName } from '@/utils/match';
 
 const marketStore = useMarketStore();
 
 const { market } = storeToRefs(marketStore);
+
+const props = defineProps({
+  searchQuery: { type: String, default: '' },
+});
 
 // 右滑删除按钮配置
 const rightOptions = ref([
@@ -103,6 +115,13 @@ const rightOptions = ref([
 ]);
 
 const { updateFoods } = marketStore;
+
+const filteredMarket = computed(() => {
+  if (!props.searchQuery) return market.value;
+  return market.value
+    .map((cat) => ({ ...cat, foods: cat.foods.filter((f) => matchName(f.name, props.searchQuery)) }))
+    .filter((cat) => cat.foods.length > 0);
+});
 
 const current = ref(0);
 const rightScrollView = ref(null);
@@ -138,7 +157,7 @@ const calculatePositions = () => {
     const query = uni.createSelectorQuery().in(proxy);
     categoryPositions.value = [];
     let firstPositions = 0;
-    market.value.forEach((_, index) => {
+    filteredMarket.value.forEach((_, index) => {
       query
         .select(`#content-${index}`)
         .boundingClientRect((data) => {
@@ -212,13 +231,10 @@ onMounted(() => {
   calculatePositions();
 });
 
-watch(
-  market,
-  () => {
-    calculatePositions();
-  },
-  { deep: true },
-);
+watch(filteredMarket, () => {
+  current.value = 0;
+  calculatePositions();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -462,6 +478,29 @@ watch(
   color: #b8a898;
   margin: 0 16rpx;
   flex-shrink: 0;
+}
+
+/* ============================================
+   搜索空状态
+   ============================================ */
+.vtabs__empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 48rpx;
+  background: #faf6f1;
+}
+.vtabs__empty-title {
+  font-size: 28rpx;
+  color: #8b7355;
+  margin-top: 24rpx;
+}
+.vtabs__empty-sub {
+  font-size: 24rpx;
+  color: #b8a898;
+  margin-top: 12rpx;
 }
 
 /* ============================================

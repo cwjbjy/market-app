@@ -12,6 +12,7 @@
 
     <!-- 工具栏 -->
     <view class="toolbar">
+      <uni-easyinput class="toolbar-search" v-model="keyword" prefixIcon="search" placeholder="搜索菜品" clearable />
       <view class="toolbar-right">
         <view class="add-btn" @tap="onCreate">
           <uni-icons type="plusempty" size="14" color="#fff"></uni-icons>
@@ -25,7 +26,7 @@
     </view>
 
     <!-- 菜单内容 -->
-    <verticalTabs />
+    <verticalTabs :searchQuery="debouncedKeyword" />
 
     <!-- 底部购物车栏 -->
     <view v-if="orderFoods.length !== 0" class="cart-bar">
@@ -96,6 +97,16 @@ watch(
 );
 
 const popup = ref(null);
+const keyword = ref('');
+const debouncedKeyword = ref('');
+let debounceTimer = null;
+
+watch(keyword, (val) => {
+  if (debounceTimer) clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    debouncedKeyword.value = val;
+  }, 300);
+});
 
 const onCreate = () => {
   uni.navigateTo({
@@ -189,14 +200,18 @@ const orderClick = () => {
 .toolbar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   padding: 24rpx 32rpx;
   background: #ffffff;
   border-bottom: 1rpx solid #ede4d8;
 }
+.toolbar-search {
+  flex: 1;
+  margin-right: 16rpx;
+}
 .toolbar-right {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 /* 添加按钮 */

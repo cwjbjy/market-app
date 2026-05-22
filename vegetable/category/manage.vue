@@ -8,13 +8,28 @@
           </view>
           <view class="manage__item-info">
             <text class="manage__item-name">{{ item.name }}</text>
-            <text class="manage__item-count">{{ item.foods?.length || 0 }}道</text>
+            <text class="manage__item-count">{{ item.foods?.length || 0 }} 个菜品</text>
           </view>
         </view>
-        <view class="manage__item-edit" @tap="openEditDialog(item)">
-          <uni-icons type="compose" size="14" color="#c2513d"></uni-icons>
-          <text class="manage__item-edit-text">编辑</text>
+        <view class="manage__item-actions">
+          <view class="manage__item-edit" @tap="openEditDialog(item)">
+            <uni-icons type="compose" size="14" color="#c2513d"></uni-icons>
+            <text class="manage__item-edit-text">编辑</text>
+          </view>
+          <view class="manage__item-delete" @tap="handleDelete(item)">
+            <uni-icons type="trash" size="14" color="#ba1a1a"></uni-icons>
+            <text class="manage__item-delete-text">删除</text>
+          </view>
         </view>
+      </view>
+    </view>
+
+    <!-- 底部统计 -->
+    <view class="manage__footer">
+      <text class="manage__footer-count">共 {{ market.length }} 个分类</text>
+      <view class="manage__footer-add" @tap="openCreateDialog">
+        <uni-icons type="plusempty" size="16" color="#fff"></uni-icons>
+        <text class="manage__footer-add-text">新建菜品分类</text>
       </view>
     </view>
 
@@ -39,7 +54,7 @@
             <text class="dialog__label">分类图片</text>
             <view class="dialog__img-row">
               <image :src="editPreviewImage" class="dialog__img" mode="aspectFill"></image>
-              <view class="dialog__upload" @tap="chooseImage">
+              <view class="dialog__upload" @tap="chooseEditImage">
                 <uni-icons type="camera" size="18" color="#b8a898"></uni-icons>
                 <text class="dialog__upload-text">更换</text>
               </view>
@@ -56,6 +71,53 @@
         </view>
       </view>
     </view>
+
+    <!-- 创建分类弹窗 -->
+    <view v-if="showCreateDialog" class="dialog-mask" @tap="closeCreateDialog">
+      <view class="dialog" @tap.stop>
+        <view class="dialog__head">
+          <text class="dialog__title">新建分类</text>
+          <view class="dialog__title-line"></view>
+        </view>
+        <view class="dialog__body">
+          <view class="dialog__field">
+            <text class="dialog__label">分类名称</text>
+            <input
+              class="dialog__input"
+              v-model="createName"
+              placeholder="输入分类名称"
+              placeholder-class="dialog__placeholder"
+            />
+          </view>
+          <view class="dialog__field">
+            <text class="dialog__label">分类图片</text>
+            <view class="dialog__img-row">
+              <image
+                v-if="createPreviewImage"
+                :src="createPreviewImage"
+                class="dialog__img"
+                mode="aspectFill"
+              ></image>
+              <view v-else class="dialog__img-placeholder">
+                <uni-icons type="image" size="24" color="#b8a898"></uni-icons>
+              </view>
+              <view class="dialog__upload" @tap="chooseCreateImage">
+                <uni-icons type="camera" size="18" color="#b8a898"></uni-icons>
+                <text class="dialog__upload-text">{{ createPreviewImage ? '更换' : '上传' }}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="dialog__actions">
+          <view class="dialog__btn dialog__btn--cancel" @tap="closeCreateDialog">
+            <text>取消</text>
+          </view>
+          <view class="dialog__btn dialog__btn--save" @tap="saveCreate">
+            <text>创建</text>
+          </view>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -63,13 +125,14 @@
 import { ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useMarketStore } from '@/store/market';
-import { updateCategory, getFood } from '@/service/market';
+import { updateCategory, addCategory, deleteCategory, getFood } from '@/service/market';
 import { transformUrl } from '@/utils/url';
 
 const marketStore = useMarketStore();
 const { market } = storeToRefs(marketStore);
 const { updateFoods } = marketStore;
 
+// ========== 编辑弹窗 ==========
 const showEditDialog = ref(false);
 const editingCategory = ref(null);
 const editName = ref('');
@@ -89,26 +152,26 @@ const closeEditDialog = () => {
   editingCategory.value = null;
 };
 
-const chooseImage = () => {
+const chooseEditImage = () => {
   uni.chooseImage({
     count: 1,
     sizeType: ['compressed'],
     sourceType: ['album', 'camera'],
     success: (res) => {
       editPreviewImage.value = res.tempFilePaths[0];
-      compressImage(res.tempFiles[0]);
+      compressEditImage(res.tempFiles[0]);
     },
   });
 };
 
-const compressImage = (file) => {
+const compressEditImage = (file) => {
   uni.showLoading({ title: '加载中...', mask: true });
   // #ifndef H5
   uni.compressImage({
     src: file.path,
     quality: 50,
     success: (res) => {
-      uploadImage(res.tempFilePath);
+      uploadEditImage(res.tempFilePath);
     },
     fail: () => {
       uni.showToast({ title: '图片压缩失败', icon: 'none' });
@@ -116,11 +179,11 @@ const compressImage = (file) => {
   });
   // #endif
   // #ifdef H5
-  uploadImage(file.path);
+  uploadEditImage(file.path);
   // #endif
 };
 
-const uploadImage = (path) => {
+const uploadEditImage = (path) => {
   uni.uploadFile({
     url: '/market/uploadImage',
     filePath: path,
@@ -154,6 +217,110 @@ const saveEdit = () => {
   });
 };
 
+// ========== 创建弹窗 ==========
+const showCreateDialog = ref(false);
+const createName = ref('');
+const createPreviewImage = ref('');
+const createUploadedImage = ref('');
+
+const openCreateDialog = () => {
+  createName.value = '';
+  createPreviewImage.value = '';
+  createUploadedImage.value = '';
+  showCreateDialog.value = true;
+};
+
+const closeCreateDialog = () => {
+  showCreateDialog.value = false;
+};
+
+const chooseCreateImage = () => {
+  uni.chooseImage({
+    count: 1,
+    sizeType: ['compressed'],
+    sourceType: ['album', 'camera'],
+    success: (res) => {
+      createPreviewImage.value = res.tempFilePaths[0];
+      compressCreateImage(res.tempFiles[0]);
+    },
+  });
+};
+
+const compressCreateImage = (file) => {
+  uni.showLoading({ title: '加载中...', mask: true });
+  // #ifndef H5
+  uni.compressImage({
+    src: file.path,
+    quality: 50,
+    success: (res) => {
+      uploadCreateImage(res.tempFilePath);
+    },
+    fail: () => {
+      uni.showToast({ title: '图片压缩失败', icon: 'none' });
+    },
+  });
+  // #endif
+  // #ifdef H5
+  uploadCreateImage(file.path);
+  // #endif
+};
+
+const uploadCreateImage = (path) => {
+  uni.uploadFile({
+    url: '/market/uploadImage',
+    filePath: path,
+    name: 'file',
+    dataType: 'json',
+    success(res) {
+      const data = JSON.parse(res.data);
+      createUploadedImage.value = data.data;
+      uni.hideLoading();
+    },
+    fail(err) {
+      uni.hideLoading();
+      console.error('上传失败:', err);
+    },
+  });
+};
+
+const saveCreate = () => {
+  if (!createName.value.trim()) {
+    uni.showToast({ title: '请输入分类名称', icon: 'none' });
+    return;
+  }
+  if (!createUploadedImage.value) {
+    uni.showToast({ title: '请上传分类图片', icon: 'none' });
+    return;
+  }
+
+  addCategory({
+    name: createName.value.trim(),
+    image: createUploadedImage.value,
+  }).then(() => {
+    showCreateDialog.value = false;
+    fetchData();
+  });
+};
+
+// ========== 删除 ==========
+const handleDelete = (item) => {
+  uni.showModal({
+    title: '确认删除',
+    content: `确定要删除分类"${item.name}"吗？该分类下的所有菜品也会被删除。`,
+    confirmText: '删除',
+    confirmColor: '#ba1a1a',
+    success: (res) => {
+      if (res.confirm) {
+        deleteCategory(item._id).then(() => {
+          uni.showToast({ title: '删除成功', icon: 'success' });
+          fetchData();
+        });
+      }
+    },
+  });
+};
+
+// ========== 数据刷新 ==========
 const fetchData = () => {
   getFood().then((res) => {
     updateFoods(res);
@@ -222,9 +389,16 @@ const fetchData = () => {
   color: #b8a898;
 }
 
+.manage__item-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
 .manage__item-edit {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6rpx;
   padding: 12rpx 24rpx;
   border-radius: 28rpx;
@@ -237,7 +411,54 @@ const fetchData = () => {
   font-weight: 500;
 }
 
-/* 编辑弹窗 */
+.manage__item-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 28rpx;
+  border: 1rpx solid #ba1a1a;
+}
+
+.manage__item-delete-text {
+  font-size: 24rpx;
+  color: #ba1a1a;
+  font-weight: 500;
+}
+
+/* 底部统计 */
+.manage__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx 24rpx 32rpx;
+}
+
+.manage__footer-count {
+  font-size: 24rpx;
+  color: #b8a898;
+  margin-bottom: 24rpx;
+}
+
+.manage__footer-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 20rpx 48rpx;
+  background: #c2513d;
+  border-radius: 48rpx;
+  box-shadow: 0 4rpx 14rpx rgba(194, 81, 61, 0.25);
+}
+
+.manage__footer-add-text {
+  font-size: 28rpx;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 弹窗 */
 .dialog-mask {
   position: fixed;
   top: 0;
@@ -322,6 +543,19 @@ const fetchData = () => {
   border: 1rpx solid #ede4d8;
   flex-shrink: 0;
   margin-right: 24rpx;
+}
+
+.dialog__img-placeholder {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 20rpx;
+  border: 1rpx dashed #b8a898;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: 24rpx;
+  background: #faf6f1;
 }
 
 .dialog__upload {

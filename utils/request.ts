@@ -78,7 +78,7 @@ class Request {
   }
 
   delete<T>(url: string, options?: Record<string, any>): Promise<T> {
-    return this.request({ method: 'DELETE', url, data: options?.data, showLoading: options?.showLoading });
+    return this.request({ method: 'DELETE', url, data: options?.data, params: options?.params, showLoading: options?.showLoading });
   }
 
   post<T>(url: string, options?: Record<string, any>): Promise<T> {

@@ -77,6 +77,16 @@ export interface DeleteFoodRequest {
 }
 
 /**
+ * 创建分类请求
+ */
+export interface CreateCategoryRequest {
+  /** 分类名称 */
+  name: string;
+  /** 分类图片 */
+  image: string;
+}
+
+/**
  * 更新分类请求
  */
 export interface UpdateCategoryRequest {

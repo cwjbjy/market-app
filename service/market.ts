@@ -5,6 +5,7 @@ import {
   UpdateFoodRequest,
   UpdateFoodWithoutImageRequest,
   DeleteFoodRequest,
+  CreateCategoryRequest,
 } from './market_type';
 
 import request from '@/utils/request';
@@ -74,4 +75,22 @@ export const updateCategory = (data: UpdateCategoryRequest) => {
  */
 export const deleteFood = (data: DeleteFoodRequest) => {
   return request.delete('/market/deleteFood', { data });
+};
+
+/**
+ * 创建分类
+ * @param data 包含分类名称和图片的请求体
+ * @returns 创建后的分类数据
+ */
+export const addCategory = (data: CreateCategoryRequest) => {
+  return request.post<MarketResponse>('/market/addCategory', { data });
+};
+
+/**
+ * 删除分类
+ * @param id 分类ID
+ * @returns 删除结果
+ */
+export const deleteCategory = (id: string) => {
+  return request.delete('/market/deleteCategory', { params: { id } });
 };
