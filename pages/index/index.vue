@@ -12,7 +12,9 @@
 
     <!-- 工具栏 -->
     <view class="toolbar">
-      <uni-easyinput class="toolbar-search" v-model="keyword" prefixIcon="search" placeholder="搜索菜品" clearable />
+      <view class="toolbar-search">
+        <uni-easyinput v-model="keyword" prefixIcon="search" placeholder="搜索菜品" clearable />
+      </view>
       <view class="toolbar-right">
         <view class="add-btn" @tap="onCreate">
           <uni-icons type="plusempty" size="14" color="#fff"></uni-icons>
