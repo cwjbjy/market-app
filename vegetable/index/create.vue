@@ -206,13 +206,13 @@ const submitForm = () => {
     return;
   }
 
-  if (!formData.describe) {
-    uni.showToast({ title: '请输入制作步骤', icon: 'none' });
+  if (!formData.burden) {
+    uni.showToast({ title: '请输入食材配料', icon: 'none' });
     return;
   }
 
-  if (!formData.burden) {
-    uni.showToast({ title: '请输入配料', icon: 'none' });
+  if (!formData.describe) {
+    uni.showToast({ title: '请输入制作过程', icon: 'none' });
     return;
   }
 
@@ -240,6 +240,7 @@ const clear = () => {
 
 onLoad((options) => {
   if (options.foodId) {
+    //编辑页
     foodId.value = options.foodId;
     categoryId.value = options.categoryId;
     const food = getFoodById(options.foodId);
@@ -251,6 +252,9 @@ onLoad((options) => {
       imageUrl.value = transformUrl(food.image);
       oldImageUrl.value = food.image;
     }
+  } else if (options.categoryId) {
+    //新建页
+    formData.category = options.categoryId;
   }
 });
 </script>

@@ -10,10 +10,10 @@
       <scroll-view class="vtabs__sidebar" scroll-y :show-scrollbar="false" :enhanced="true">
         <view
           v-for="(item, index) in filteredMarket"
-          :key="index"
+          :key="item._id"
           class="vtabs__cat"
-          :class="{ 'vtabs__cat--active': current == index }"
-          @tap.stop="switchMenu(index)"
+          :class="{ 'vtabs__cat--active': current === item._id }"
+          @tap.stop="switchMenu(item._id)"
         >
           <view class="vtabs__cat-icon-wrap">
             <image :src="transformUrl(item.image)" class="vtabs__cat-icon" mode="aspectFill"></image>
@@ -29,7 +29,7 @@
         class="vtabs__content"
         :show-scrollbar="false"
         :scroll-with-animation="true"
-        :scroll-into-view="isProgrammaticScroll ? `content-${current}` : ''"
+        :scroll-into-view="isProgrammaticScroll && currentIndex >= 0 ? `content-${currentIndex}` : ''"
         @scroll="handleRightScroll"
         :enhanced="true"
       >
@@ -102,6 +102,8 @@ const props = defineProps({
   searchQuery: { type: String, default: '' },
 });
 
+const emit = defineEmits(['update:currentCategory']);
+
 // 右滑删除按钮配置
 const rightOptions = ref([
   {
@@ -123,17 +125,19 @@ const filteredMarket = computed(() => {
     .filter((cat) => cat.foods.length > 0);
 });
 
-const current = ref(0);
+const current = ref('');
+
+const currentIndex = computed(() => filteredMarket.value.findIndex((item) => item._id === current.value));
 const rightScrollView = ref(null);
 const categoryPositions = ref([]);
 const isProgrammaticScroll = ref(false);
 
 const { proxy } = getCurrentInstance();
 
-const switchMenu = (index) => {
-  if (index == current.value) return;
+const switchMenu = (categoryId) => {
+  if (categoryId === current.value) return;
   isProgrammaticScroll.value = true;
-  current.value = index;
+  current.value = categoryId;
   setTimeout(() => {
     isProgrammaticScroll.value = false;
   }, 500);
@@ -142,13 +146,16 @@ const switchMenu = (index) => {
 const handleRightScroll = (e) => {
   if (isProgrammaticScroll.value) return;
   const scrollTop = e.detail.scrollTop;
-  const currentIndex = categoryPositions.value.findIndex(
+  const idx = categoryPositions.value.findIndex(
     (pos, index) =>
       scrollTop >= pos &&
       (index === categoryPositions.value.length - 1 || scrollTop < categoryPositions.value[index + 1]),
   );
-  if (currentIndex !== -1 && current.value !== currentIndex) {
-    current.value = currentIndex;
+  if (idx !== -1) {
+    const catId = filteredMarket.value[idx]?._id;
+    if (catId && current.value !== catId) {
+      current.value = catId;
+    }
   }
 };
 
@@ -231,8 +238,12 @@ onMounted(() => {
   calculatePositions();
 });
 
+watch(current, (val) => {
+  emit('update:currentCategory', val);
+});
+
 watch(filteredMarket, () => {
-  current.value = 0;
+  current.value = filteredMarket.value[0]?._id || '';
   calculatePositions();
 });
 </script>

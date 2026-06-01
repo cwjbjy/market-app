@@ -26,7 +26,7 @@
     </view>
 
     <!-- 菜单内容 -->
-    <verticalTabs :searchQuery="debouncedKeyword" />
+    <verticalTabs :searchQuery="debouncedKeyword" @update:currentCategory="onCategoryChange" />
 
     <!-- 底部购物车栏 -->
     <view v-if="orderFoods.length !== 0" class="cart-bar">
@@ -108,10 +108,17 @@ watch(keyword, (val) => {
   }, 300);
 });
 
+const currentCategoryId = ref('');
+
+const onCategoryChange = (categoryId) => {
+  currentCategoryId.value = categoryId;
+};
+
 const onCreate = () => {
-  uni.navigateTo({
-    url: '/vegetable/index/create',
-  });
+  const url = currentCategoryId.value
+    ? `/vegetable/index/create?categoryId=${currentCategoryId.value}`
+    : '/vegetable/index/create';
+  uni.navigateTo({ url });
 };
 
 const onManage = () => {
